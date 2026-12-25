@@ -32,6 +32,8 @@ def tap(label):
 
 try:
     control('Start game')
+    # On the Pixel 6 AVD the clock previously overlapped the title at y=42.
+    assert control('MindGlitch home')[1] > 80, 'Status bar overlaps the home button'
     screen('home')
     tap('Blue')
     control('Correct! The ink is blue.')
@@ -44,9 +46,16 @@ try:
     control('Resume')
     screen('paused')
     tap('Quit game')
+    tap('Medium')
+    tap('Red')
+    control('Correct! The ink is red.')
+    screen('medium')
     tap('Difficult')
     control('How to read a card')
     screen('memory')
-    print('Passed Android launch, practice, timer, answer, pause, quit and mode switch.')
+    tap('How to read a card')
+    control('Inner shape')
+    screen('guide')
+    print('Passed Android safe area, launch, practice, timer, answer, pause, quit, mode switch and guide.')
 finally:
     screen('last')
