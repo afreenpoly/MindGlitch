@@ -59,3 +59,12 @@ const doodles = `<svg class="squiggle" viewBox="0 0 66 40"><path d="M5 28C12-10 
 ${['spark1','spark2','spark3','spark4'].map(c=>`<svg class="${c}" viewBox="0 0 42 42"><path d="M21 3Q22 19 39 21 22 23 21 39 19 23 3 21 19 19 21 3Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>`).join('')}`;
 document.querySelector('.decor').innerHTML = blossom + star + doodles;
 document.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon));
+const cat = `<svg viewBox="0 0 100 90" class="cat" aria-hidden="true" stroke="#302034" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path fill="#ffb56c" d="M12 45 10 10q1-5 7-2l21 14q11-4 24 0L85 8q6-3 6 3l-3 33C112 94-10 96 12 45Z"/>
+<path d="m17 20 13 8-11 7zm66 0-13 8 11 7z" fill="#ff8584" stroke="none"/>
+<path d="M45 24v7m7-8v11m7-10v5" stroke="#d57931"/>
+<path fill="#fff3dd" stroke="none" d="M16 63q-3-17 15-18 14 1 19 9 6-10 22-9 17 1 12 19-10 12-34 13-26 0-34-14z"/>
+<g fill="#2d263d"><ellipse cx="32" cy="47" rx="6" ry="8"/><ellipse cx="68" cy="47" rx="6" ry="8"/><path d="m47 54 3 3 4-3Z"/></g>
+<path d="M50 57q-1 10-9 5m9-5q1 10 9 5M3 52l14 3M2 63l16-3m65-5 14-4m-14 9 14 2"/>
+<g fill="white" stroke="none"><circle cx="34" cy="44" r="2.4"/><circle cx="70" cy="44" r="2.4"/></g>
+</svg>`;

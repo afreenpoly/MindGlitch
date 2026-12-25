@@ -2,7 +2,8 @@
 const $ = s=>document.querySelector(s);
 const {inks,palette,stats,Clock,duration,response} = Mind;
 const modes = {
-  easy: {name:'Easy',rule:'Match the <b>ink color</b> and ignore the word.'}
+  easy: {name:'Easy',rule:'Match the <b>ink color</b> and ignore the word.'},
+  medium: {name:'Medium',rule:'Follow the <b>ink color</b>. Ignore the cat and the background.'}
 };
 const storage = {
   available:true,
@@ -63,6 +64,7 @@ function help() {
   show('How to play',`<p>Choose a difficulty and press <b>Start game</b>. You get 60 seconds of active play. The countdown before the round is free.</p>
   <div class="example"><strong>Black</strong>The ink is blue. Tap <b>Blue</b> or press <b>2</b>.</div>
   <h3>Easy</h3><p>Pick the ink color. Sometimes the color and the word agree. Use the buttons or the number keys in the same order, 1 to 5.</p>
+  <h3>Medium</h3><p>The same ink rule applies while the word moves, the background shifts and a cat sneaks across the board. Choose Still mode to stop movement while keeping the other distractions.</p>
   <h3>Scoring</h3><p>A correct answer earns 50–100 points. Faster responses earn more. A mistake costs 25 points, down to zero. Accuracy is the percentage you get right.</p>
   <p>Press Escape or use Pause to take a break. Leaving this tab also pauses the game.</p>
   <h3>Why is it tricky?</h3><p>Reading a familiar word can compete with naming its ink color. That interference is the Stroop effect. This is a game for practice, not a clinical assessment.</p>`);
@@ -89,12 +91,21 @@ function feedback(text='', good=true) {
   $('#feedback').classList.toggle('wrong',!good);
   $('#feedback').textContent=text;
 }
+let still=storage.read('still',matchMedia('(prefers-reduced-motion: reduce)').matches);
+function updateMotion() {
+  document.body.classList.toggle('still',still);
+  const b=$('#motion');
+  if (b) { b.innerHTML=icon('motion')+(still?'Still mode on':'Still mode off');b.setAttribute('aria-pressed',String(still));}
+}
 function wordBoard() {
-  $('#board').innerHTML=`<div class="stimulus"><div class="word"></div></div>
+  $('#board').innerHTML=`<div class="stimulus">${mode==='medium'?cat:''}<div class="word"></div></div>
   <div class="inks">${inks.map((color,i)=>`<button class="ink" data-value="${color}" aria-label="${color}" aria-keyshortcuts="${i+1}"><span class="orb" style="--paint:${palette[color]}">${color}</span><kbd aria-hidden="true">${i+1}</kbd></button>`).join('')}</div>`;
 }
 function paint() {
   const el=$('.word');
+  if (mode==='medium') {
+    $('.stimulus').style.setProperty('--tint',['#e3eaff','#fff2cf','#ffe1e1','#e0faec','#f3e2ff'][rows.length%5]);
+  }
   el.textContent=task.word;
   el.style.color=palette[task.ink];
   if (task.ink==='Yellow') el.style.color='#edac00';
@@ -107,7 +118,12 @@ function lobby(selected=mode) {
   $('#action').innerHTML=button('start','Start game','play');
   $('#start').onclick=start;
   $('#note').innerHTML=matchMedia('(pointer:coarse)').matches?'Tap a color to try the example.':icon('keyboard')+'Use keys 1–5 or click a color to play';
-  task={word:'Black',ink:'Blue',answer:'Blue',choices:inks};
+  if(mode==='medium') {
+    $('#note').innerHTML=button('motion','','','plain');
+    $('#motion').onclick=()=>{still=!still;storage.write('still',still);updateMotion();};
+    updateMotion();
+  }
+  task=mode==='medium'?{word:'Yellow',ink:'Red',answer:'Red',choices:inks}:{word:'Black',ink:'Blue',answer:'Blue',choices:inks};
   wordBoard();paint();
 }
 function start() {
@@ -150,7 +166,7 @@ function answer(value) {
   const correct=value===task.answer;
   if (phase==='idle') {
     unlock();tick(correct);
-    feedback(correct?'Correct! The ink is blue.':'Look at the ink. Try Blue.',correct);
+    feedback(correct?`Correct! The ink is ${task.answer.toLowerCase()}.`:`Look at the ink. Try ${task.answer}.`,correct);
     return;
   }
   const ms=clock.elapsed(performance.now());
