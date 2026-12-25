@@ -65,7 +65,7 @@ function help() {
   show('How to play',`<p>Choose a difficulty and press <b>Start game</b>. You get 60 seconds of active play. The countdown before the round is free.</p>
   <div class="example"><strong>Black</strong>The ink is blue. Tap <b>Blue</b> or press <b>2</b>.</div>
   <h3>Easy</h3><p>Pick the ink color. Sometimes the color and the word agree. Use the buttons or the number keys in the same order, 1 to 5.</p>
-  <h3>Medium</h3><p>The same ink rule applies while the word moves, the background shifts and a cat sneaks across the board. Choose Still mode to stop movement while keeping the other distractions.</p>
+  <h3>Medium</h3><p>The same ink rule applies while the word moves, the background shifts and a cat jumps in front of the letters. Tap the ink color even when the cat covers part of the word. Use Still mode to stop movement.</p>
   <h3>Difficult</h3><p>Memorize four positions in 3.5 seconds. Once the cards turn over, use the <b>original</b> numbers to find your cards. Answer each question with one tap or keys 1–4. Each answer counts separately.</p>
   ${button('reader','Explore a sample card','book','secondary')}
   <h3>Scoring</h3><p>A correct answer earns 50–100 points. Faster responses earn more. A mistake costs 25 points, down to zero. Accuracy is the percentage you get right.</p>
@@ -95,19 +95,23 @@ function feedback(text='', good=true) {
   $('#feedback').classList.toggle('wrong',!good);
   $('#feedback').textContent=text;
 }
-let still=storage.read('still',matchMedia('(prefers-reduced-motion: reduce)').matches);
+const motionPref=matchMedia('(prefers-reduced-motion: reduce)');
+let still=storage.read('still',motionPref.matches);
 function updateMotion() {
   document.body.classList.toggle('still',still);
   const b=$('#motion');
   if (b) { b.innerHTML=icon('motion')+(still?'Still mode on':'Still mode off');b.setAttribute('aria-pressed',String(still));}
 }
+let catDirection='normal';
 function wordBoard() {
+  catDirection=Math.random()<.5?'normal':'reverse';
   $('#board').innerHTML=`<div class="stimulus">${mode==='medium'?cat:''}<div class="word"></div></div>
   <div class="inks">${inks.map((color,i)=>`<button class="ink" data-value="${color}" aria-label="${color}" aria-keyshortcuts="${i+1}"><span class="orb" style="--paint:${palette[color]}">${color}</span><kbd aria-hidden="true">${i+1}</kbd></button>`).join('')}</div>`;
 }
 function paint() {
   const el=$('.word');
   if (mode==='medium') {
+    $('.stimulus').style.setProperty('--cat-direction',catDirection);
     $('.stimulus').style.setProperty('--tint',['#e3eaff','#fff2cf','#ffe1e1','#e0faec','#f3e2ff'][rows.length%5]);
   }
   el.textContent=task.word;

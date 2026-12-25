@@ -112,3 +112,14 @@ test('the offline cache and manifest refer to shipped assets',()=>{
   for(const item of JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8')).icons)
     assert(paths.includes(item.src));
 });
+test('Medium changes the distraction without moving the five ink targets',()=>{
+  const p=player();
+  p.run("lobby('medium')");
+  assert.match(p.find('#board').innerHTML,/class="cat"/);
+  p.find('#motion').onclick();
+  assert.equal(p.run('still'),true);
+  p.start('medium');
+  assert.deepEqual(Array.from(p.run('task.choices')),['Red','Blue','Green','Black','Yellow']);
+  p.run('lobby("easy")');
+  assert.doesNotMatch(p.find('#board').innerHTML,/class="cat"/);
+});
