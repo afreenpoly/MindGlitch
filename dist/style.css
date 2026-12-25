@@ -359,3 +359,46 @@ td,th{padding:7px 4px;border-bottom:1px solid var(--line)}
  body.running .stimulus{height:22vh}
 }
 
+
+/* Both sets of controls stay visible until the pair is complete. */
+.pair-board{padding-top:20px}
+.questions{display:grid;gap:15px;margin-top:18px}
+.prompt .question{font-size:1.03rem;line-height:1.3;margin:0 0 7px}
+.prompt .choice{min-height:46px;gap:7px}
+.choice[aria-pressed=true]{background:var(--purple);color:white;box-shadow:0 3px 0 #5428c8}
+.running[data-mode=difficult] #feedback{color:var(--muted);font-size:.93rem}
+.running[data-mode=difficult] #feedback.wrong{color:#b42442}
+@media(max-height:850px) and (min-width:701px){
+ .running[data-mode=difficult] .heading{display:none}
+ .running[data-mode=difficult] .game{padding-block:16px}
+ .running[data-mode=difficult] .track{margin-top:12px}
+ .pair-board{padding-top:12px}
+ .questions{gap:10px;margin-top:12px}
+}
+@media(max-width:700px){
+ .pair-board{padding-top:12px}.questions{gap:12px;margin-top:12px}
+ .prompt .question{font-size:.94rem;margin:0 0 6px}
+ .prompt .choices{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .prompt .choice{font-size:clamp(.75rem,3.5vw,.98rem);padding-inline:1px;letter-spacing:-.025em;min-height:44px;border-radius:10px}
+ .prompt .choice kbd{display:none}
+ .running[data-mode=difficult] #feedback{font-size:.85rem}
+}
+@media(max-width:650px) and (orientation:portrait) and (max-height:760px){
+ .running[data-mode=difficult] .card-grid{max-width:min(34svh,76vw)}
+ .questions{gap:8px;margin-top:8px}.pair-board{padding-top:8px}
+ .running[data-mode=difficult] #feedback{font-size:.8rem;height:31px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .pair-board{padding:0}
+ .questions{margin-top:6px;gap:5px}
+ .prompt{display:grid;grid-template-columns:26% 1fr;align-items:center;gap:4px}
+ .prompt .question{font-size:.84rem;margin:0;line-height:1.08}
+ .prompt .question b{display:block}
+ .running[data-mode=difficult] .prompt .choice{font-size:.82rem;min-height:39px}
+ .running[data-mode=difficult] .card-grid{max-width:min(132svh,82vw)}
+ .running[data-mode=difficult] .game{padding:6px 10px}
+ .running[data-mode=difficult] #feedback{font-size:.81rem;height:22px}
+ .running[data-mode=difficult] .track{margin-top:5px}
+ .running[data-mode=difficult] .stats i,.prompt kbd{display:none}
+}
+@media(max-width:359px){.prompt .choice{font-size:.7rem}}

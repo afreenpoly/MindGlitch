@@ -65,18 +65,41 @@ for(const mode of ['easy','medium']){
     assert.equal(p.run('readSessions()[0].mode'),mode);
   });
 }
-test('card transition order, blocked input, review timer and response latency',()=>{
-  const p=player();p.start('difficult');
-  p.advance(3499);p.run("answer('1')");
-  assert.equal(p.run('phase'),'memory');
-  p.advance(1);p.advance(901);p.run('answer(task.answer)');
-  assert.equal(p.run('part'),1);
-  p.advance(1399);p.run('answer(task.choices.find(c=>c!==task.answer))');
+test('both card questions appear at reveal and commit in either order without leaking feedback',()=>{
+  const p=player();p.start('difficult');p.advance(3499);
+  p.run("answer('1',0)");assert.equal(p.run('phase'),'memory');
+  p.advance(1);
+  const board=p.find('#board').innerHTML;
+  assert.equal(board.match(/class="prompt"/g).length,2);
+  assert.equal(board.match(/class="choice"/g).length,8);
+  p.advance(901);p.run('answer(round.prompts[1].answer,1)');
+  assert.equal(p.run('rows.length'),0);
+  assert.equal(p.find('#board').innerHTML,board);
+  assert.equal(p.run('phase'),'answer');
+  p.advance(1399);p.run('answer(round.prompts[0].choices.find(c=>c!==round.prompts[0].answer),0)');
   assert.equal(p.run('phase'),'review');
-  assert.equal(p.run('stats(rows).speed'),1150);
+  assert.equal(p.run('stats(rows).speed'),1601);
   assert.equal(p.run('stats(rows).accuracy'),50);
   p.advance(1600);assert.equal(p.run('phase'),'memory');
   p.advance(60000);assert.equal(p.run('sessions[0].rows.length'),2);
+});
+test('1–4 and 5–8 address different prompts, allow edits and preserve choices through pause',()=>{
+  const p=player();p.start('difficult');p.advance(3500);p.advance(500);
+  const key=k=>p.listeners.keydown({key:String(k),preventDefault(){}});
+  const first=p.run('round.prompts[0].choices.indexOf(round.prompts[0].answer)+1');
+  key(first%4+1);p.advance(300);key(first);
+  p.run('pause()');p.add(45000);p.find('#resume').onclick();
+  p.advance(550);
+  key(p.run('round.prompts[1].choices.indexOf(round.prompts[1].answer)+5'));
+  assert.equal(p.run('stats(rows).accuracy'),100);
+  assert.equal(p.run('rows[0].ms'),800);
+  assert.equal(p.run('rows[1].ms'),1350);
+});
+test('partial card pairs are discarded at the deadline',()=>{
+  const p=player();p.start('difficult');p.advance(3500);p.advance(700);
+  p.run('answer(round.prompts[0].answer,0)');p.add(55800);
+  p.run('answer(round.prompts[1].answer,1)');
+  assert.equal(p.run('phase'),'done');assert.equal(p.run('rows.length'),0);
 });
 test('history compares only earlier answers in the same mode and can be cleared',()=>{
   const p=player();

@@ -1,5 +1,5 @@
 'use strict';
-let round, part;
+let round, selections;
 const memoryTime=3500, reviewTime=1600;
 function cardGrid(items) {
   return `<div class="card-grid">${items.map(item=>`<div>${item}</div>`).join('')}</div>`;
@@ -10,7 +10,7 @@ function cardLobby() {
     <p class="sample-line">On original <b>2</b>, the inner shape is a <b>blue rectangle</b>.</p>`;
   $('#feedback').innerHTML=button('reader','How to read a card','book','plain');
   $('#reader').onclick=guide;
-  $('#note').textContent='Four cards · Two questions per set';
+  $('#note').textContent='Four cards · Both questions appear together';
 }
 function guide() {
   const descriptions={
@@ -44,7 +44,7 @@ function guide() {
   highlight('inner');
 }
 function memorize(ms) {
-  phase='memory';round=Cards.makeRound();part=0;due=ms+memoryTime;
+  phase='memory';round=Cards.makeRound();selections=[null,null];due=ms+memoryTime;
   feedback();
   $('#board').innerHTML=`<div class="sample-title">Memorize these positions</div>
     ${cardGrid(round.order.map(v=>`<div class="back">${v}</div>`))}
@@ -53,24 +53,45 @@ function memorize(ms) {
 }
 function cardTimer(ms) {
   if(phase==='memory') {
-    if(ms>=due) askCard(ms);
+    if(ms>=due) askPair(ms);
     else $('.memory-meter div').style.transform='scaleX('+Math.min(1,(due-ms)/memoryTime)+')';
   } else if(phase==='review' && ms>=due) memorize(ms);
 }
-function askCard(ms) {
-  phase='answer';started=ms;task=round.prompts[part];
-  $('#board').innerHTML=`<div class="sample-title">Question ${part+1} of 2</div>
+function askPair(ms) {
+  phase='answer';started=ms;
+  $('#board').innerHTML=`<div class="pair-board">
     ${cardGrid(round.cards.map(c=>Cards.draw(c)))}
-    <div class="question"><b>Original ${task.id}</b> ${task.label}?</div>
-    <div class="choices">${task.choices.map((value,i)=>`<button class="choice" data-value="${value}" aria-keyshortcuts="${i+1}"><kbd aria-hidden="true">${i+1}</kbd>${value}</button>`).join('')}</div>`;
+    <div class="questions">${round.prompts.map((p,n)=>`
+      <div class="prompt" role="group" aria-labelledby="prompt-${n}">
+        <div class="question" id="prompt-${n}"><b>Original ${p.id}</b> ${p.label}?</div>
+        <div class="choices">${p.choices.map((value,i)=>{
+          const key=4*n+i+1;
+          return `<button class="choice" data-prompt="${n}" data-value="${value}" aria-pressed="false" aria-keyshortcuts="${key}"><kbd aria-hidden="true">${key}</kbd>${value}</button>`;
+        }).join('')}</div>
+      </div>`).join('')}</div></div>`;
+  feedback('Pick one answer in each row.');
 }
-function cardAnswer(ms,correct) {
-  const row=response(mode,correct,ms-started,ms,task.key);
-  rows.push(row);hud(ms);tick(correct);
-  feedback(correct?`Correct! +${row.quality} points`:`Correct answer · ${task.answer}`,correct);
-  if(part===0) {part=1;askCard(ms);return;}
+function chooseCard(n,value,ms) {
+  const prompt=round.prompts[n];
+  if(!prompt || !prompt.choices.includes(value))return;
+  selections[n]={value,at:ms};
+  if(selections.some(s=>!s)) {
+    document.querySelectorAll(`[data-prompt="${n}"]`).forEach(b=>
+      b.setAttribute('aria-pressed',String(b.dataset.value===value)));
+    feedback('Pick the other answer to submit both.');
+    return;
+  }
+  // Both prompts share the same reveal time. Save the last choice in each row.
+  const answers=round.prompts.map((p,i)=>{
+    const choice=selections[i];
+    return response(mode,choice.value===p.answer,choice.at-started,choice.at,p.key);
+  });
+  rows.push(...answers.slice().sort((a,b)=>a.at-b.at));
+  const hits=answers.filter(r=>r.correct).length;
   phase='review';due=ms+reviewTime;
+  hud(ms);tick(hits===2);
+  feedback(hits===2?'Both correct!':`${hits} of 2 correct`,hits===2);
   $('#board').innerHTML=`<div class="sample-title">Original order</div>
     ${cardGrid(round.cards.map((c,i)=>`<div class="original">Original ${round.order[i]}</div>${Cards.draw(c)}`))}
-    <div class="review">${round.prompts.map((p,i)=>`<span class="${rows.at(i-2).correct?'hit':'miss'}">${p.id} · ${p.label} — <b>${p.answer}</b></span>`).join('')}</div>`;
+    <div class="review">${round.prompts.map((p,i)=>`<span class="${answers[i].correct?'hit':'miss'}">${answers[i].correct?'✓':'✗'} ${p.id} · ${p.label} — <b>${p.answer}</b></span>`).join('')}</div>`;
 }

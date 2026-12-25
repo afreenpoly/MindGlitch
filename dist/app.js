@@ -4,7 +4,7 @@ const {inks,palette,stats,Clock,duration,response} = Mind;
 const modes = {
   easy: {name:'Easy',rule:'Match the <b>ink color</b> and ignore the word.'},
   medium: {name:'Medium',rule:'Follow the <b>ink color</b>. Ignore the cat and the background.'},
-  difficult:{name:'Difficult',rule:'Remember the <b>original numbers</b>. Then answer two questions.'}
+  difficult:{name:'Difficult',rule:'Remember the <b>original numbers</b>. Answer both questions together.'}
 };
 const storage = {
   available:true,
@@ -66,7 +66,7 @@ function help() {
   <div class="example"><strong>Black</strong>The ink is blue. Tap <b>Blue</b> or press <b>2</b>.</div>
   <h3>Easy</h3><p>Pick the ink color. Sometimes the color and the word agree. Use the buttons or the number keys in the same order, 1 to 5.</p>
   <h3>Medium</h3><p>The same ink rule applies while the word moves, the background shifts and a cat jumps in front of the letters. Tap the ink color even when the cat covers part of the word. Use Still mode to stop movement.</p>
-  <h3>Difficult</h3><p>Memorize four positions in 3.5 seconds. Once the cards turn over, use the <b>original</b> numbers to find your cards. Answer each question with one tap or keys 1–4. Each answer counts separately.</p>
+  <h3>Difficult</h3><p>Memorize four positions in 3.5 seconds. Once the cards turn over, use the <b>original</b> numbers to find your cards. Both questions appear together. Pick one answer per row, in either order. Use keys <b>1–4</b> for the first row and <b>5–8</b> for the second. You can change your first choice until you pick from the other row. Both answers submit together and score separately. Incomplete pairs do not count.</p>
   ${button('reader','Explore a sample card','book','secondary')}
   <h3>Scoring</h3><p>A correct answer earns 50–100 points. Faster responses earn more. A mistake costs 25 points, down to zero. Accuracy is the percentage you get right.</p>
   <p>Press Escape or use Pause to take a break. Leaving this tab also pauses the game.</p>
@@ -172,9 +172,16 @@ function loop(now) {
   }
   raf=requestAnimationFrame(loop);
 }
-function answer(value) {
-  if (phase==='idle' && mode==='difficult') return;
-  if (!['idle','answer'].includes(phase)||modal.open||!task.choices.includes(value)) return;
+function answer(value,promptIndex) {
+  if (!['idle','answer'].includes(phase)||modal.open) return;
+  if (mode==='difficult') {
+    if(phase!=='answer')return;
+    const ms=clock.elapsed(performance.now());
+    if(ms>=duration)return finish();
+    if(ms-started>=100)chooseCard(promptIndex,value,ms);
+    return;
+  }
+  if(!task.choices.includes(value))return;
   const correct=value===task.answer;
   if (phase==='idle') {
     unlock();tick(correct);
@@ -184,7 +191,6 @@ function answer(value) {
   const ms=clock.elapsed(performance.now());
   if (ms>=duration) return finish();
   if (ms-started<100) return;
-  if(mode==='difficult')return cardAnswer(ms,correct);
   const row=response(mode,correct,ms-started,ms,task.congruent?'match':'conflict');
   rows.push(row);hud(ms);tick(correct);
   feedback(correct?`+${row.quality} points  ·  ${row.ms} ms`:`The answer was ${task.answer}`,correct);
@@ -222,14 +228,15 @@ $('#modes').onclick=e=>{
   const b=e.target.closest('[data-mode]');
   if (b && !playing()) {lobby(b.dataset.mode);$('#modes [aria-pressed=true]').focus({preventScroll:true});}
 };
-$('#board').onclick=e=>{const b=e.target.closest('[data-value]');if (b) answer(b.dataset.value);};
+$('#board').onclick=e=>{const b=e.target.closest('[data-value]');if (b) answer(b.dataset.value,Number(b.dataset.prompt));};
 document.addEventListener('keydown',e=>{
   if (e.repeat||e.altKey||e.ctrlKey||e.metaKey||modal.open) return;
   if (e.key==='Escape' && playing()) {e.preventDefault();pause();}
   if (/^[1-9]$/.test(e.key) && (phase==='answer'||phase==='idle')) {
     if(mode==='difficult' && phase==='idle')return;
-    const value=task.choices[Number(e.key)-1];
-    if(value) {e.preventDefault();answer(value);}
+    const index=Number(e.key)-1, group=Math.floor(index/4);
+    const value=mode==='difficult'?round.prompts[group]?.choices[index%4]:task.choices[index];
+    if(value) {e.preventDefault();answer(value,group);}
   }
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
