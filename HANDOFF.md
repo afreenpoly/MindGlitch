@@ -25,10 +25,11 @@ The game is buildless. If a static host does not provide Node for the test comma
 
 1. Open the HTTPS URL in a fresh browser profile. Verify both fonts, the logo, game controls, manifest and service worker load. History should be empty.
 2. On Easy, choose Blue for the initial Black example. Practice leaves the score at zero. Start a round and test clicking, number keys, leaving the tab and resuming.
-3. On Medium, toggle Still mode and check the five targets stay fixed. Verify the mute button and reduced-motion preference.
-4. On Difficult, inspect the guide and play a full pair using the original positions. Rotate a phone and verify all buttons are reachable.
-5. Complete two sessions of the same mode. Check the dashed averages, individual answers and History after reloading. Confirm cancelling a history clear preserves data.
-6. Once the service worker has installed, reload offline and check play. Check home-screen installation on iOS and Android separately. Each origin and app installation has independent history.
-7. Keep the APK as a preview. For stable updates, set up private release signing and increment the Android version code. Never commit the signing key.
+3. On Medium, check the cat crosses in front of the letters, then toggle Still mode. Check that all five targets stay fixed. Verify the mute button and reduced-motion preference.
+4. On Difficult, inspect the guide and verify both prompts appear together. Select the second row first, revise the choice, then answer the first row. Check that both score together. Test keys 1–4 and 5–8, then rotate a phone and verify all buttons are reachable.
+5. Play Zen beyond one minute. In Difficult, check that Show cards and Next set wait for a tap. Finish a session, check Play again stays in Zen and confirm timed and Zen results appear under separate filters.
+6. Complete two sessions of the same mode. Check the dashed averages, individual answers and History after reloading. Confirm cancelling a history clear preserves data.
+7. Once the service worker has installed, reload offline and check play. Check home-screen installation on iOS and Android separately. Each origin and app installation has independent history.
+8. Keep the APK as a preview. For stable updates, set up private release signing and increment the Android version code. Never commit the signing key.
 
 If a deployment regresses, redeploy the last verified commit and verify the worker refreshes. Avoid asking players to clear site data unless they accept losing their local history.

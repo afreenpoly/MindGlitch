@@ -1,20 +1,25 @@
 # MindGlitch
 
-A free 60-second Stroop game for phones, tablets and desktops. Match the ink, dodge distractions or remember four cards. The browser and Android versions use the same game code, with no sign-in, tracking service or server-side database.
+A free Stroop game with 60-second rounds and unlimited Zen sessions for phones, tablets and desktops. Match the ink, dodge distractions or remember four cards. The browser and Android versions use the same game code, with no sign-in, tracking service or server-side database.
 
 ## Play
 
-Pick a mode and try the example before pressing **Start game**. The short countdown is free. Use the on-screen buttons, a mouse or the number keys. **Pause** or **Escape** hides the board and stops the timer. Leaving the tab pauses active play. Quitting discards the unfinished game.
+Pick a difficulty and try the example. Each difficulty has two ways to play.
+
+- **Start game** begins a 60-second round after a short countdown.
+- **Zen mode** starts immediately and counts answers with no time limit. Use **Finish** during play or from the pause menu to save the session and see results.
+
+Use the on-screen buttons, a mouse or the number keys. **Pause** or **Escape** hides the board and stops the clock. Leaving the tab pauses active play. **Quit game** discards the unfinished session.
 
 | Mode | Task | Controls |
 | --- | --- | --- |
 | Easy | If the word Black is printed in blue, choose Blue. | 1 Red, 2 Blue, 3 Green, 4 Black, 5 Yellow |
-| Medium | Keep matching the ink as the word moves, the background changes and a cat crosses the screen. Still mode stops the motion. | Same five fixed controls |
-| Difficult | Memorize the four original positions, then answer two questions about those cards. | Choose one of four answers or press 1–4 in reading order |
+| Medium | Keep matching the ink as the word moves, the background changes and a cat jumps in front of the letters. Still mode stops the motion. | Same five fixed controls |
+| Difficult | Memorize the four original positions, then solve two questions shown together. | Choose one answer per row. Keys 1–4 select the upper row and 5–8 the lower row. |
 
 ### Reading a Difficult card
 
-Memorize the four numbers for 3.5 seconds. A phone may show a two-by-two grid. Read across each row, starting at the top left. Once the cards flip, the new digits are decoys for finding the card.
+Timed games give you 3.5 seconds to memorize the numbers. In Zen, take as long as you like, then tap **Show cards**. A phone may show a two-by-two grid. Read across each row, starting at the top left. Once the cards flip, the new digits are decoys for finding the card.
 
 If the original order was **1, 4, 2, 3**, original **2** is the third card. Use that position even if the card now shows a large **1**. Open **How to play** and choose **Explore a sample card** to highlight all 13 possible attributes.
 
@@ -27,15 +32,17 @@ If the original order was **1, 4, 2, 3**, original **2** is the third card. Use 
 | Color word, ink or background | The top word, its letters or its strip |
 | Shape word, ink or background | The bottom word, its letters or its strip |
 
-Each prompt counts separately. After a pair, a brief review shows the original order and both solutions. Memorization and review use the game clock. Response times start only when the relevant question is visible.
+Answer either row first. You can change your selection until you choose an answer in the other row. Both submit together and score independently. Each response time runs from the shared card reveal to the final selection in that row. An incomplete pair earns no points and does not affect accuracy.
+
+Review both solutions alongside the original order. Timed play advances after 1.6 seconds and includes memorization and review in the game clock. In Zen, choose **Next set** when ready.
 
 ## Results and privacy
 
 A correct answer earns `round(50 + 50 × scale / (scale + response_ms))` points. The scale is 1,250 ms for Easy and Medium, and 4,000 ms for Difficult. Mistakes score zero quality and subtract 25 points, with a floor of zero. Input within 100 ms of a new prompt is ignored to reduce accidental double taps.
 
-**View results** shows accuracy, score, best streak and the average response time including mistakes. The quality chart rewards speed and accuracy. The speed chart measures response time, so lower is faster. Dots group consecutive answers in longer games. Dashed lines average all earlier answers retained in the same mode. The matching versus conflicting comparison uses correct answers only.
+**View results** shows accuracy, score, best streak and the average response time including mistakes. The quality chart rewards speed and accuracy. The speed chart measures response time, so lower is faster. Dots group consecutive answers in longer games. Dashed lines average earlier answers from the same difficulty and session type. The matching versus conflicting comparison uses correct answers only.
 
-**History** keeps the 100 most recent completed games with at least one response in local storage. Each browser, website origin and Android installation has its own history. Clearing site data or uninstalling the app removes that history. If storage is unavailable, the current tab still works. These are gameplay statistics, with no medical interpretation.
+**History** keeps the 100 most recent completed games with at least one response in local storage. Use the **60 seconds** and **Zen mode** filters to compare timed scores and Zen streaks separately. Existing games stay in the timed group. For long Zen sessions, totals and trends cover the full session and individual details cover the latest 256 responses. Each browser, website origin and Android installation has its own history. Clearing site data or uninstalling the app removes that history. If storage is unavailable, the current tab still works. These are gameplay statistics, with no medical interpretation.
 
 ## Run locally
 
