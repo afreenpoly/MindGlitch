@@ -89,11 +89,11 @@ function help() {
   show('How to play',`<p>Choose any difficulty. <b>Start game</b> gives you 60 seconds after a short countdown. <b>Zen mode</b> lasts until you press <b>Finish</b>. In Difficult Zen, each set has its own timer.</p>
   <div class="example"><strong>Black</strong>The ink is blue. Tap <b>Blue</b> or press <b>2</b>.</div>
   <h3>Easy</h3><p>Pick the ink color. Sometimes the color and the word agree. Use the buttons or the number keys in the same order, 1 to 5.</p>
-  <h3>Medium</h3><p>The same ink rule applies while the word moves, the background shifts and a cat jumps in front of the letters. Tap the ink color even when the cat covers part of the word. Use Still mode to stop movement.</p>
+  <h3>Medium</h3><p>Follow the ink as the word moves and the cat crosses it. The background changes color and can match the word to throw you off. Still mode stops the movement and keeps the background neutral.</p>
   <h3>Difficult</h3><p>Memorize four positions in 3.5 seconds. Once the cards turn over, use the <b>original</b> numbers to find your cards. The large digits have changed.</p>
   <p><b>60 seconds</b> · Pick one answer per row in either order. Use keys <b>1–4</b> for the first row and <b>5–8</b> for the second. You can change your first choice. Both answers submit together. Incomplete pairs do not count.</p>
   <p><b>Zen</b> · One question asks for two things, then three from set 4 and four from set 7. You have <b>15 seconds</b> after the flip. Tap a choice or type its name for the highlighted part. Tap a slot to edit it. The last answer submits the set.</p>
-  <p>Each part scores separately. When the ticking stops, blanks count as misses. Review the answers, then tap <b>Next set</b>. The sound button mutes the clock and feedback.</p>
+  <p>Each part scores separately. Get every part right and the next set starts immediately. After a mistake or timeout, review the answers and tap <b>Next set</b>. Blanks count as misses when time runs out. The sound button mutes the clock and feedback.</p>
   ${button('help-reader','Explore a sample card','book','secondary')}
   <h3>Scoring</h3><p>A correct answer earns 50–100 points. Faster responses earn more. A mistake costs 25 points, down to zero. Accuracy is the percentage you get right.</p>
   <p>Press Escape or use Pause to take a break. Leaving this tab also pauses the game.</p>
@@ -133,17 +133,23 @@ function updateMotion() {
   const b=$('#motion');
   if (b) { b.innerHTML=icon('motion')+(still?'Still mode on':'Still mode off');b.setAttribute('aria-pressed',String(still));}
 }
-let catDirection='normal';
+const tints={Red:'#ff9caa',Blue:'#8cbaff',Green:'#70deb5',Black:'#596179',Yellow:'#ffda64'};
+let backdrop;
 function wordBoard() {
-  catDirection=Math.random()<.5?'normal':'reverse';
+  backdrop=null;
   $('#board').innerHTML=`<div class="stimulus">${mode==='medium'?cat:''}<div class="word"></div></div>
   <div class="inks">${inks.map((color,i)=>`<button class="ink" data-value="${color}" aria-label="${color}" aria-keyshortcuts="${i+1}"><span class="orb" style="--paint:${palette[color]}">${color}</span><kbd aria-hidden="true">${i+1}</kbd></button>`).join('')}</div>`;
+  if(mode==='medium')$('.stimulus').style.setProperty('--cat-direction',Math.random()<.5?'normal':'reverse');
 }
 function paint() {
   const el=$('.word');
   if (mode==='medium') {
-    $('.stimulus').style.setProperty('--cat-direction',catDirection);
-    $('.stimulus').style.setProperty('--tint',['#e3eaff','#fff2cf','#ffe1e1','#e0faec','#f3e2ff'][totals.total%5]);
+    // Favor the misleading word. Neither background color gives away the ink.
+    const decoys=inks.filter(color=>color!==task.ink);
+    backdrop=decoys.includes(task.word) && task.word!==backdrop ? task.word : Mind.pick(decoys,backdrop);
+    const panel=$('.stimulus');
+    panel.style.setProperty('--tint',tints[backdrop]);
+    panel.style.setProperty('--sweep',tints[Mind.pick(decoys,backdrop)]);
   }
   el.textContent=task.word;
   el.style.color=palette[task.ink];

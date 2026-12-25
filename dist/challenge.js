@@ -167,9 +167,10 @@ function reviewCards(ms,expired=false) {
   });
   record(...answers.slice().sort((a,b)=>a.at-b.at));
   const hits=answers.filter(r=>r.correct).length;
-  phase='review';due=ms+reviewTime;
   const perfect=hits===answers.length;
   hud(ms);tick(perfect);
+  if(zen && perfect)return memorize(ms,setNumber+1);
+  phase='review';due=ms+reviewTime;
   feedback((expired?'Time’s up · ':'')+(perfect?'All correct!':`${hits} of ${answers.length} correct`),perfect);
   $('#board').innerHTML=`<div class="solutions"><div class="sample-title">Original order</div>
     ${cardGrid(round.cards.map((c,i)=>`<div class="original">Original ${round.order[i]}</div>${Cards.draw(c)}`))}

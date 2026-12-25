@@ -181,6 +181,12 @@ dialog p{color:var(--muted);margin:8px 0 14px}
  *,*::before,*::after{animation:none!important;transition:none!important}
 }
 [data-mode=medium] .stimulus{background:var(--tint);border-radius:20px;transition:background-color .45s;overflow:hidden;margin:16px 0 22px}
+[data-mode=medium]:not(.still) .stimulus::before{
+ content:"";position:absolute;inset:0 -40%;pointer-events:none;background-color:var(--sweep);
+ mask-image:linear-gradient(112deg,transparent 30%,#000 70%);transition:background-color .45s;
+ animation:shift-tint 2.7s ease-in-out infinite alternate
+}
+@keyframes shift-tint{from{transform:translateX(20%)}to{transform:translateX(-20%)}}
 [data-mode=medium] .word{paint-order:stroke fill;-webkit-text-stroke:.072em #fff}
 .cat{position:absolute;z-index:3;left:4%;top:57%;width:min(24%,125px);pointer-events:none;
  transform:translate(-10%,-40%) rotate(-12deg);filter:drop-shadow(0 4px 2px #29143026)}
@@ -205,7 +211,7 @@ dialog p{color:var(--muted);margin:8px 0 14px}
  92%{left:40%;top:46%;transform:translate(-50%,-50%) rotate(5deg) scale(1.08)}
 }
 .still .cat,.still .word{animation:none}
-.still .stimulus{transition:none}
+[data-mode=medium].still .stimulus{background:#eeedf8;transition:none}
 @media(max-width:700px){[data-mode=medium] .word{font-size:min(14vw,4.75rem)}}
 @media(max-height:530px) and (orientation:landscape){[data-mode=medium] .stimulus{margin:5px 0}}
 .sample-title{font-weight:700;margin:18px 0 12px;font-size:1.05rem}

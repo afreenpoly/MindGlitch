@@ -14,7 +14,7 @@ Use the on-screen buttons, a mouse or the number keys. **Pause** or **Escape** h
 | Mode | Task | Controls |
 | --- | --- | --- |
 | Easy | If the word Black is printed in blue, choose Blue. | 1 Red, 2 Blue, 3 Green, 4 Black, 5 Yellow |
-| Medium | Keep matching the ink as the word moves, the background changes and a cat jumps in front of the letters. Still mode stops the motion. | Same five fixed controls |
+| Medium | Keep matching the ink as a cat crosses the moving word. The background shifts between two other colors and can match the misleading word. Still mode stops motion and keeps the background neutral. | Same five fixed controls |
 | Difficult | Memorize four original positions and use them after the cards flip. | In 60-second games, answer both rows. In Zen, answer one question with two to four parts. |
 
 ### Reading a Difficult card
@@ -38,7 +38,7 @@ If the original order was **1, 4, 2, 3**, original **2** is the third card. Use 
 
 The 15-second clock starts when the cards flip. Tap a choice for the highlighted part, use the numbered shortcuts or type the answer on a physical keyboard. Tap a slot to edit it before the final answer submits the set. The bar turns red and the ticks sharpen in the last three seconds. **Pause** freezes the clock. You can mute sounds in the header or the pause menu.
 
-Each part scores independently, with response time measured from reveal to final selection. At timeout, selections count and blanks are misses at 15 seconds. Review the solutions and tap **Next set** when ready. Finishing early discards the unfinished set. **Play again** restarts at set 1.
+Each part scores independently, with response time measured from reveal to final selection. Get every part right and the next memorization period starts immediately. A mistake or timeout lets you review the solutions and tap **Next set** when ready. At timeout, selections count and blanks are misses at 15 seconds. Finishing early discards the unfinished set. **Play again** restarts at set 1.
 
 ## Results and privacy
 
