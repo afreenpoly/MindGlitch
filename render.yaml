@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: mindglitch
+    runtime: static
+    branch: main
+    buildCommand: node --test tests/*.test.cjs
+    staticPublishPath: ./dist
+    autoDeployTrigger: "off"
+    headers:
+      - path: /worker.js
+        name: Cache-Control
+        value: no-cache
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; object-src 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
