@@ -11,7 +11,7 @@ def adb(*args):
 def screen(name):
     Path('build/' + name + '.png').write_bytes(adb('exec-out', 'screencap', '-p'))
 
-def control(label, prefix=False):
+def control(label, prefix=False, unless=None):
     for _ in range(5):
         try:
             adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml')
@@ -19,6 +19,8 @@ def control(label, prefix=False):
             Path('build/ui.xml').write_bytes(raw)
             for node in ElementTree.fromstring(raw).iter():
                 labels = (node.get('text', ''), node.get('content-desc', ''))
+                if unless and unless in labels:
+                    return None
                 if label in labels or (prefix and any(s.startswith(label) for s in labels)):
                     print('Found', label, node.get('bounds'))
                     return [int(x) for x in re.findall(r'\d+', node.get('bounds'))]
@@ -71,9 +73,12 @@ try:
     tap('Zen mode')
     choose_part(1)
     choose_part(2)
-    control('Next set')
-    screen('review')
-    tap('Next set')
+    # The two taps can be correct by chance. A perfect set advances by itself.
+    next_set = control('Next set', unless='Set 2')
+    if next_set:
+        screen('review')
+        tap_bounds(next_set)
+    control('Set 2')
     control('Part 1 of 2', prefix=True)
     time.sleep(15)
     control('Time’s up', prefix=True)

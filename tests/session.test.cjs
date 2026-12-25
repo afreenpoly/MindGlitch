@@ -9,7 +9,7 @@ function player(disabled=false) {
   const els=new Map(), storage=new Map(), listeners={};
   const find=sel=>{
     if(!els.has(sel))els.set(sel,{
-      style:{setProperty(){}},classList:{add(){},toggle(){},remove(){}},dataset:{},
+      style:{setProperty(key,value){this[key]=value;}},classList:{add(){},toggle(){},remove(){}},dataset:{},
       setAttribute(){},querySelector:find,focus(){},
       showModal(){this.open=true;},close(){this.open=false;},innerHTML:''
     });
@@ -146,6 +146,33 @@ test('Medium changes the distraction without moving the five ink targets',()=>{
   p.run('lobby("easy")');
   assert.doesNotMatch(p.find('#board').innerHTML,/class="cat"/);
 });
+test('Medium changes both background cues without using the answer as a cue',()=>{
+  const p=player();
+  p.run("lobby('medium')");
+  const style=p.find('.stimulus').style;
+  assert.equal(style['--tint'],p.run('tints.Yellow'));
+  for(const zen of [false,true]){
+    if(zen)p.run('start(true)');
+    else p.start('medium');
+    let last;
+    const buttons=p.find('#board').innerHTML;
+    for(let i=0;i<50;i++){
+      const tint=style['--tint'], sweep=style['--sweep'];
+      const ink=p.run('tints[task.ink]');
+      assert(tint && sweep && ink);
+      assert.notEqual(tint,ink);
+      assert.notEqual(sweep,ink);
+      assert.notEqual(tint,sweep);
+      assert.notEqual(tint,last);
+      if(p.run('task.word!==task.ink') && p.run('tints[task.word]')!==last)
+        assert.equal(tint,p.run('tints[task.word]'));
+      last=tint;
+      p.add(330);p.run('answer(task.answer)');
+      assert.equal(p.find('#board').innerHTML,buttons);
+    }
+    assert.equal(p.run('totals.right'),50);
+  }
+});
 
 for(const mode of ['easy','medium']){
   test(mode+' Zen has no deadline, saves by choice, and replays in the same format',()=>{
@@ -190,14 +217,18 @@ test('Zen Difficult flips automatically, scores blanks once and waits for Next s
   p.find('#charts').onclick();
   assert.match(p.find('.modal-content').innerHTML,/Time up/);
 });
-test('Difficult Zen increases parts every three sets, accepts typing and resets on replay',()=>{
+test('Difficult Zen shows all parts together and advances perfect sets immediately through replay',()=>{
   const p=player();p.run('lobby("difficult");start(true)');
   const key=key=>p.listeners.keydown({key,preventDefault(){}});
+  let set=1;
   for(const count of [2,2,2,3,3,3,4,4]){
     p.find('#flip').onclick();
     assert.equal(p.run('round.prompts.length'),count);
     assert.equal(p.find('.slots').innerHTML.match(/data-slot=/g).length,count);
     assert.match(p.find('.compound').innerHTML,/Find the .* and /);
+    for(const {label,id} of p.run('round.prompts')){
+      assert(p.find('.compound').innerHTML.includes(`${label.toLowerCase()} <b>(${id})</b>`));
+    }
     for(let i=0;i<count;i++){
       assert.equal(p.run('activePart'),i);
       p.advance(400);
@@ -210,14 +241,46 @@ test('Difficult Zen increases parts every three sets, accepts typing and resets 
       if(i%2===0)for(const letter of choice)key(letter);
       else key(String(p.run('round.prompts[activePart].choices.indexOf(round.prompts[activePart].answer)+1')));
     }
-    assert.equal(p.run('phase'),'review');
-    p.find('#nextSet').onclick();
+    assert.equal(p.run('phase'),'memory');
+    assert.equal(p.run('setNumber'),++set);
+    assert.equal(p.run('due-clock.elapsed(performance.now())'),3500);
+    assert(p.run('selections.every(s=>s===null)'));
+    assert.doesNotMatch(p.find('#board').innerHTML,/nextSet|solutions/);
   }
   assert.equal(p.run('totals.total'),23);
   assert.equal(p.run('totals.right'),23);
   p.find('#finish').onclick();p.find('#again').onclick();
   assert.equal(p.run('setNumber'),1);
   assert.equal(p.run('round.prompts.length'),2);
+});
+test('one wrong Zen part keeps solutions open until Next set, then a perfect set auto-flips',()=>{
+  const p=player();p.run('lobby("difficult");start(true)');
+  p.advance(3500);p.advance(300);
+  p.run('answer(round.prompts[0].choices.find(v=>v!==round.prompts[0].answer),0)');
+  p.advance(200);p.run('answer(round.prompts[1].answer,1)');
+  assert.equal(p.run('phase'),'review');
+  assert.match(p.find('#feedback').textContent,/1 of 2 correct/);
+  assert.match(p.find('#board').innerHTML,/class="solutions"/);
+  assert.match(p.find('#board').innerHTML,/Next set/);
+  p.advance(90000);assert.equal(p.run('phase'),'review');
+  p.find('#nextSet').onclick();
+  assert.equal(p.run('setNumber'),2);
+  p.advance(3500);p.advance(300);
+  p.run('answer(round.prompts[0].answer,0);answer(round.prompts[1].answer,1)');
+  assert.equal(p.run('setNumber'),3);
+  assert.equal(p.run('totals.total'),4);
+  assert.equal(p.run('totals.right'),3);
+  p.advance(3499);assert.equal(p.run('phase'),'memory');
+  p.advance(1);assert.equal(p.run('phase'),'answer');
+  assert.equal(p.find('#set-time').textContent,'15s');
+});
+test('perfect 60-second pairs still get their timed review',()=>{
+  const p=player();p.start('difficult');p.advance(3500);p.advance(300);
+  p.run('answer(round.prompts[0].answer,0);answer(round.prompts[1].answer,1)');
+  assert.equal(p.run('phase'),'review');
+  assert.doesNotMatch(p.find('#board').innerHTML,/Next set/);
+  p.advance(1599);assert.equal(p.run('phase'),'review');
+  p.advance(1);assert.equal(p.run('phase'),'memory');
 });
 test('Zen rejects late input even between animation frames, including pause or finish',()=>{
   for(const event of ['answer(round.prompts[0].answer,0)','pause()','finish()']){
