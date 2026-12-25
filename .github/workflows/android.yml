@@ -1,0 +1,42 @@
+name: MindGlitch Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'dist/**'
+      - 'android/**'
+      - 'tools/**'
+      - '.github/workflows/android.yml'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Verify game
+        run: node --test tests/*.test.cjs
+      - name: Ensure Android SDK platform is available
+        run: |
+          if [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ] || [ ! -f "$ANDROID_HOME/build-tools/35.0.0/aapt2" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          fi
+      - name: Build and verify the offline APK
+        run: bash tools/android.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: MindGlitch-Android
+          path: build/MindGlitch.apk
+          if-no-files-found: error
+          retention-days: 30
