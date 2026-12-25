@@ -282,3 +282,61 @@ td,th{padding:7px 4px;border-bottom:1px solid var(--line)}
  body.running:has(#again) header,body.running:has(#again) #note{display:block}
  .done>svg{display:none}
 }
+
+/* Keep short screens usable even with browser chrome or keyboard shortcuts. */
+.running:has(#pause) nav #history,.running:has(#pause) nav #help,.running:has(#pause) .separator{display:none}
+.parts button[aria-pressed=true]:hover{background:var(--purple)}
+@media(max-width:700px){
+ main{padding-top:clamp(17px,3.1svh,31px)}
+ #modes{margin:17px auto}
+ .game{padding-block:18px 23px}
+ #note{margin-top:17px}
+ .running .heading{margin:0 0 14px}
+ .running .heading h1{display:none}
+ .running #rule{margin-top:0}
+ [data-mode=difficult]:not(.running) .card-grid{max-width:min(29svh,72vw)}
+ [data-mode=difficult]:not(.running) .sample-title{display:none}
+ [data-mode=difficult]:not(.running) .card-grid{margin-top:12px}
+ [data-mode=difficult]:not(.running) .sample-line{margin-top:9px}
+ [data-mode=difficult]:not(.running) #feedback{height:44px}
+}
+@media(max-width:700px) and (max-height:740px){
+ #modes{margin:12px auto}.stats i{display:none}
+ .game{padding-block:14px 18px}.track{margin-top:10px}
+ #feedback{height:36px}.stimulus,body.running .stimulus{height:clamp(94px,17svh,125px)}
+ [data-mode=medium] .stimulus{margin:8px 0 10px}
+ body.running main{padding-top:8px}
+ #action{min-height:42px}
+ .heading p{margin-top:3px}
+}
+@media(max-width:700px) and (max-height:610px) and (orientation:portrait){
+ .heading h1{font-size:1.54rem}
+ main{padding-top:9px}.bar{height:50px}
+ #modes{margin:8px auto}
+ .heading #rule{font-size:.9rem}
+ .stimulus{height:86px}#feedback{height:32px}
+ .primary{min-height:43px}
+ .ink kbd,.choice kbd{display:none}
+ [data-mode=difficult]:not(.running) .card-grid{max-width:30svh}
+}
+@media(max-width:360px){
+ #modes button{gap:4px;padding:0 6px}.ink{font-size:.8rem}
+ .choice kbd{display:none}
+}
+@media(max-height:530px) and (orientation:landscape){
+ .running[data-mode=medium] .stimulus{margin:5px 0;height:23svh}
+ .running .word{font-size:15svh}
+ .running .ink kbd,.running .choice kbd{display:none}
+ .running[data-mode=difficult] .card-grid{max-width:min(145svh,82vw)}
+ .running .stats i{display:none}
+}
+@media(max-height:810px) and (min-width:701px){
+ body.running .stimulus{height:24vh}
+ body.running main{padding-top:14px}
+ body.running .heading{margin-bottom:14px}
+}
+@media(min-width:701px) and (max-height:700px){
+ body.running .heading{display:none}
+ body.running .stimulus{height:22vh}
+}
+

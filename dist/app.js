@@ -112,7 +112,7 @@ function paint() {
   }
   el.textContent=task.word;
   el.style.color=palette[task.ink];
-  if (task.ink==='Yellow') el.style.color='#edac00';
+  if (task.ink==='Yellow') el.style.color='#e6a000';
 }
 function lobby(selected=mode) {
   cancelAnimationFrame(raf);
@@ -121,7 +121,7 @@ function lobby(selected=mode) {
   renderModes();hud(0);feedback();
   $('#action').innerHTML=button('start','Start game','play');
   $('#start').onclick=start;
-  $('#note').innerHTML=matchMedia('(pointer:coarse)').matches?'Tap a color to try the example.':icon('keyboard')+'Use keys 1–5 or click a color to play';
+  $('#note').innerHTML=matchMedia('(pointer:coarse), (max-width:360px)').matches?'Tap a color to try the example.':icon('keyboard')+'Use keys 1–5 or click a color to play';
   if(mode==='difficult') return cardLobby();
   if(mode==='medium') {
     $('#note').innerHTML=button('motion','','','plain');
@@ -212,8 +212,8 @@ function pause() {
 }
 function playing(){return !['idle','done'].includes(phase);}
 $('#home').onclick=()=>playing()?pause():lobby('easy');
-$('#help').onclick=()=>playing()?pause():help();
-$('#history').onclick=()=>playing()?pause():historyView();
+$('#help').onclick=()=>{if (phase==='count')lobby(); if(!playing())help();};
+$('#history').onclick=()=>{if (phase==='count')lobby(); if(!playing())historyView();};
 $('#modes').onclick=e=>{
   const b=e.target.closest('[data-mode]');
   if (b && !playing()) {lobby(b.dataset.mode);$('#modes [aria-pressed=true]').focus({preventScroll:true});}
