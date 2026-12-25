@@ -244,3 +244,41 @@ dialog p{color:var(--muted);margin:8px 0 14px}
  .running[data-mode=difficult] #feedback{height:25px}
  .running[data-mode=difficult] .choice{font-size:.94rem}
 }
+.done>svg,.empty>svg{width:54px;height:54px;color:#eaa124;stroke-width:1.7}
+.metrics,.history-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:18px 0}
+.metrics>div,.history-switch{background:var(--cloud);border-radius:14px;padding:12px 3px}
+.metrics span{font-size:.9rem;color:var(--muted)}
+.metrics strong{display:block;font-size:1.35rem}
+.history-switch{padding:4px;gap:3px}
+.history-switch button{border-radius:11px;font-size:.95rem;min-height:44px}
+.history-switch button[aria-pressed=true]{background:var(--purple);color:white}
+.empty{padding:26px 6px;text-align:center}.empty svg{margin:auto;color:var(--purple)}
+.records button{display:flex;width:100%;justify-content:space-between;gap:8px;font-size:.97rem;min-height:74px;text-align:left;border-bottom:1px solid var(--line)}
+.records button:hover{background:var(--cloud)}
+.records button>b{margin-left:auto;white-space:nowrap}
+.records small{display:block;font-weight:400;color:var(--muted);font-size:.9rem}
+.records svg,.modal-content h3 b{color:var(--purple)}
+.insight{border-left:4px solid var(--purple);padding:10px 15px;background:var(--cloud);border-radius:0 12px 12px 0}
+.graph{display:grid;grid-template-columns:55px 1fr;align-items:stretch;gap:8px}
+.plot{width:100%;display:block}
+.axis,.ends,.baseline{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem}
+.axis{flex-direction:column;text-align:right;padding:5% 0 3%}
+.ends{margin-left:63px}
+.baseline{align-items:center;justify-content:center;gap:6px}
+.baseline i{width:23px;border-bottom:2px dashed}
+.fine{margin:16px 0 6px;font-size:.9rem}
+.clear{color:#c82a50;min-height:42px}
+.danger{background:#cf2f57;box-shadow:0 3px 0 #981636}
+details{margin:12px 0}summary{font-weight:bold;cursor:pointer;min-height:40px;padding:9px 0}
+table{font-size:.91rem;width:100%;text-align:left;border-collapse:collapse}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line)}
+@media(max-width:480px){
+ .metrics span,.history-switch button,.records small,table{font-size:.82rem}
+ .records button{font-size:.9rem}.records button svg{width:15px}
+ .metrics strong{font-size:1.18rem}.actions button{padding:9px 8px;font-size:.94rem}
+ .done p{font-size:.98rem}.done{min-height:230px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ body.running:has(#again) header,body.running:has(#again) #note{display:block}
+ .done>svg{display:none}
+}

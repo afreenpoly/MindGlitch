@@ -189,11 +189,10 @@ function answer(value) {
 function finish() {
   cancelAnimationFrame(raf);
   phase='done';hud(duration);feedback();
-  const s=stats(rows);
-  $('#board').innerHTML=`<div class="done"><h2>Time’s up!</h2><p>${s.right} correct out of ${s.total}</p></div>`;
+  results();
   $('#action').innerHTML=button('again','Play again','replay')+button('menu','Change mode','','secondary');
   $('#again').onclick=start;$('#menu').onclick=()=>lobby();
-  $('#note').textContent='';
+  window.scrollTo(0,0);
 }
 function pause() {
   if (phase==='count') return lobby();
@@ -214,7 +213,7 @@ function pause() {
 function playing(){return !['idle','done'].includes(phase);}
 $('#home').onclick=()=>playing()?pause():lobby('easy');
 $('#help').onclick=()=>playing()?pause():help();
-$('#history').onclick=()=>playing()?pause():show('History','<p>Finish a game to see your results here.</p>');
+$('#history').onclick=()=>playing()?pause():historyView();
 $('#modes').onclick=e=>{
   const b=e.target.closest('[data-mode]');
   if (b && !playing()) {lobby(b.dataset.mode);$('#modes [aria-pressed=true]').focus({preventScroll:true});}
@@ -231,4 +230,5 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 window.addEventListener('pagehide',pause);
+sessions=readSessions();
 lobby('easy');
