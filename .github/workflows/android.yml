@@ -40,3 +40,15 @@ jobs:
           path: build/MindGlitch.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Launch the signed APK on Android 15
+        run: bash tools/emulator.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Android-smoke-check
+          path: |
+            build/*.png
+            build/ui.xml
+            build/boot.log
+            build/sdk.log
+          retention-days: 7
