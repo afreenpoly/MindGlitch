@@ -91,7 +91,7 @@ function help() {
   <h3>Easy</h3><p>Pick the ink color. Sometimes the color and the word agree. Use the buttons or the number keys in the same order, 1 to 5.</p>
   <h3>Medium</h3><p>Follow the ink as the word moves and the cat crosses it. The background changes color and can match the word to throw you off. Still mode stops the movement and keeps the background neutral.</p>
   <h3>Difficult</h3><p>Memorize four positions in 3.5 seconds. Once the cards turn over, use the <b>original</b> numbers to find your cards. The large digits have changed.</p>
-  <p><b>60 seconds</b> · Pick one answer per row in either order. Use keys <b>1–4</b> for the first row and <b>5–8</b> for the second. You can change your first choice. Both answers submit together. Incomplete pairs do not count.</p>
+  <p><b>60 seconds</b> · Use one keypad for both parts. Tap the answers in order or type each name or digit. Tap a slot to revise it before the last answer submits both. Incomplete pairs do not count.</p>
   <p><b>Zen</b> · One question asks for two things, then three from set 4 and four from set 7. You have <b>15 seconds</b> after the flip. Tap a choice or type its name for the highlighted part. Tap a slot to edit it. The last answer submits the set.</p>
   <p>Each part scores separately. Get every part right and the next set starts immediately. After a mistake or timeout, review the answers and tap <b>Next set</b>. Blanks count as misses when time runs out. The sound button mutes the clock and feedback.</p>
   ${button('help-reader','Explore a sample card','book','secondary')}
@@ -152,8 +152,7 @@ function paint() {
     panel.style.setProperty('--sweep',tints[Mind.pick(decoys,backdrop)]);
   }
   el.textContent=task.word;
-  el.style.color=palette[task.ink];
-  if (task.ink==='Yellow') el.style.color='#e6a000';
+  el.style.setProperty('--paint',palette[task.ink]);
 }
 function setFormat(isZen) {
   zen=isZen;
@@ -291,16 +290,16 @@ $('#modes').onclick=e=>{
   const b=e.target.closest('[data-mode]');
   if (b && !playing()) {lobby(b.dataset.mode);$('#modes [aria-pressed=true]').focus({preventScroll:true});}
 };
-$('#board').onclick=e=>{const b=e.target.closest('[data-value]');if (b) answer(b.dataset.value,Number(b.dataset.prompt));};
+$('#board').onclick=e=>{const b=e.target.closest('[data-value]');if (b) answer(b.dataset.value,mode==='difficult'?activePart:undefined);};
 document.addEventListener('keydown',e=>{
   if (e.repeat||e.altKey||e.ctrlKey||e.metaKey||modal.open) return;
   if (e.key==='Escape' && playing()) {e.preventDefault();pause();}
-  if(zen && mode==='difficult' && phase==='answer')return zenKey(e);
-  if (/^[1-9]$/.test(e.key) && (phase==='answer'||phase==='idle')) {
-    if(mode==='difficult' && phase==='idle')return;
-    const index=Number(e.key)-1, group=Math.floor(index/4);
-    const value=mode==='difficult'?round.prompts[group]?.choices[index%4]:task.choices[index];
-    if(value) {e.preventDefault();answer(value,group);}
+  if(mode==='difficult') {
+    if(phase==='answer')cardKey(e);
+    return;
+  }
+  if (/^[1-5]$/.test(e.key) && (phase==='answer'||phase==='idle')) {
+    e.preventDefault();answer(task.choices[Number(e.key)-1]);
   }
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});

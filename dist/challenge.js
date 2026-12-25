@@ -63,13 +63,15 @@ function cardTimer(ms) {
   if(phase==='memory') {
     if(ms>=due) revealCards(ms);
     else $('.memory-meter div').style.transform='scaleX('+Math.min(1,(due-ms)/memoryTime)+')';
-  } else if(zen && phase==='answer') {
-    if(ms>=due)return reviewCards(due,true);
+  } else if(phase==='answer') {
+    if(zen && ms>=due)return reviewCards(due,true);
     const left=due-ms, urgent=left<=3000;
-    const seconds=Math.ceil(left/1000)+'s';
-    if($('#set-time').textContent!==seconds)$('#set-time').textContent=seconds;
-    $('#set-bar').style.transform='scaleX('+left/answerTime+')';
-    $('.set-clock').classList.toggle('urgent',urgent);
+    if(zen) {
+      const seconds=Math.ceil(left/1000)+'s';
+      if($('#set-time').textContent!==seconds)$('#set-time').textContent=seconds;
+      $('#set-bar').style.transform='scaleX('+left/answerTime+')';
+      $('.set-clock').classList.toggle('urgent',urgent);
+    }
     const beat=Math.floor((ms-started)*3/1000);
     if(beat!==lastBeat) {
       lastBeat=beat;
@@ -80,30 +82,18 @@ function cardTimer(ms) {
 function revealCards(ms) {
   if(phase!=='memory')return;
   phase='answer';started=ms;
-  if(zen) {
-    due=ms+answerTime;lastBeat=-1;
-    $('#board').innerHTML=`<div class="zen-board">
-      ${cardGrid(round.cards.map(c=>Cards.draw(c)))}
-      <div class="set-clock"><b>Set ${setNumber}</b><div><div id="set-bar"></div></div><b id="set-time" role="timer" aria-label="Time left"></b></div>
-      <div class="compound"></div>
-      <div class="slots" role="group" aria-label="Edit an answer"></div>
-      <div class="choices" role="group" aria-labelledby="active-part"></div>
-    </div>`;
-    selectPart(0);
-    cardTimer(ms);
-    return;
-  }
-  $('#board').innerHTML=`<div class="pair-board">
+  due=zen?ms+answerTime:clock.limit;
+  lastBeat=-1;
+  $('#board').innerHTML=`<div class="recall">
     ${cardGrid(round.cards.map(c=>Cards.draw(c)))}
-    <div class="questions">${round.prompts.map((p,n)=>`
-      <div class="prompt" role="group" aria-labelledby="prompt-${n}">
-        <div class="question" id="prompt-${n}"><b>Original ${p.id}</b> ${p.label}?</div>
-        <div class="choices">${p.choices.map((value,i)=>{
-          const key=4*n+i+1;
-          return `<button class="choice" data-prompt="${n}" data-value="${value}" aria-pressed="false" aria-keyshortcuts="${key}"><kbd aria-hidden="true">${key}</kbd>${value}</button>`;
-        }).join('')}</div>
-      </div>`).join('')}</div></div>`;
-  feedback('Pick one answer in each row.');
+    ${zen?'<div class="set-clock"><b>Set '+setNumber+'</b><div><div id="set-bar"></div></div><b id="set-time" role="timer" aria-label="Time left"></b></div>':''}
+    <div class="compound"></div>
+    <div class="slots" role="group" aria-label="Edit an answer"></div>
+    <div class="choices" role="group" aria-labelledby="active-part">${Cards.keypad.map(value=>
+      `<button class="choice" data-value="${value}">${value}</button>`).join('')}</div>
+  </div>`;
+  selectPart(0);
+  cardTimer(ms);
 }
 function selectPart(n) {
   activePart=n;typed='';
@@ -118,15 +108,13 @@ function selectPart(n) {
     const slot=e.target.closest('[data-slot]');
     if(slot && phase==='answer')selectPart(Number(slot.dataset.slot));
   };
-  $('.zen-board .choices').innerHTML=parts[n].choices.map((value,i)=>`
-    <button class="choice" data-prompt="${n}" data-value="${value}" aria-keyshortcuts="${i+1}" aria-pressed="${selections[n]?.value===value}"><kbd aria-hidden="true">${i+1}</kbd>${value}</button>`).join('');
   feedback(`Part ${n+1} of ${parts.length} · Use original ${parts[n].id}`);
 }
-function zenKey(e) {
-  const choices=round.prompts[activePart].choices;
-  if(/^[1-8]$/.test(e.key)) {
+function cardKey(e) {
+  const choices=Cards.keypad;
+  if(/^[1-4]$/.test(e.key)) {
     e.preventDefault();
-    return answer(choices[Number(e.key)-1],activePart);
+    return answer(e.key,activePart);
   }
   if(e.key==='Backspace') {
     e.preventDefault();
@@ -146,13 +134,7 @@ function chooseCard(n,value,ms) {
   const prompt=round.prompts[n];
   if(!prompt || !prompt.choices.includes(value))return;
   selections[n]={value,at:ms};
-  if(selections.some(s=>!s)) {
-    if(zen)return selectPart(selections.indexOf(null));
-    document.querySelectorAll(`[data-prompt="${n}"]`).forEach(b=>
-      b.setAttribute('aria-pressed',String(b.dataset.value===value)));
-    feedback('Pick the other answer to submit both.');
-    return;
-  }
+  if(selections.some(s=>!s))return selectPart(selections.indexOf(null));
   reviewCards(ms);
 }
 function reviewCards(ms,expired=false) {

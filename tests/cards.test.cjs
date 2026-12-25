@@ -1,4 +1,4 @@
-const {makeRound,draw,fields,example,numbers}=require('../dist/cards.js');
+const {makeRound,draw,fields,example,numbers,keypad}=require('../dist/cards.js');
 const test=require('node:test'),assert=require('node:assert/strict');
 test('2000 boards resolve original IDs and give exactly one answer per question',()=>{
   const keys=new Set();
@@ -15,9 +15,9 @@ test('2000 boards resolve original IDs and give exactly one answer per question'
     for(const p of prompts){
       keys.add(p.key);
       assert.equal(cards[order.indexOf(p.id)][p.key],p.answer);
-      assert.equal(new Set(p.choices).size,4);
+      assert.equal(new Set(p.choices).size,16);
       assert(p.choices.includes(p.answer));
-      assert(p.choices.every(v=>fields[p.key][1].includes(v)));
+      assert(fields[p.key][1].includes(p.answer));
     }
   }
   assert.equal(keys.size,Object.keys(fields).length);
@@ -42,7 +42,7 @@ test('Zen questions use distinct original cards, simple opening fields and full 
       for(const p of prompts){
         if(set<=3)assert(['bg','shape','shapeInk','inner','digit','digitInk'].includes(p.key));
         assert.equal(cards[order.indexOf(p.id)][p.key],p.answer);
-        assert.deepEqual(p.choices,fields[p.key][1]);
+        assert.equal(p.choices,keypad);
         assert(p.choices.includes(p.answer));
       }
     }

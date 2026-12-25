@@ -5,7 +5,7 @@
     Red:'#f04450', Blue:'#3167f5', Green:'#12b579', Black:'#202339', Yellow:'#ffbf20',
     Purple:'#9542da', White:'#ffffff', Orange:'#ff8121'
   };
-  const inks = Object.keys(palette).slice(0, 5);
+  const inks = ['Red','Blue','Green','Black','Yellow'];
   const duration = 60000;
   function pick(list, except) {
     const candidates = list.filter(v => v !== except);
