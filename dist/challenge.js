@@ -48,10 +48,12 @@ function memorize(ms) {
   feedback();
   $('#board').innerHTML=`<div class="sample-title">Memorize these positions</div>
     ${cardGrid(round.order.map(v=>`<div class="back">${v}</div>`))}
-    <div class="memory-meter"><div></div></div>
+    ${zen?button('flip','Show cards','','secondary'):'<div class="memory-meter"><div></div></div>'}
     <p class="sample-line">Use this order after the cards turn over.</p>`;
+  if(zen)$('#flip').onclick=()=>askPair(clock.elapsed(performance.now()));
 }
 function cardTimer(ms) {
+  if(zen)return;
   if(phase==='memory') {
     if(ms>=due) askPair(ms);
     else $('.memory-meter div').style.transform='scaleX('+Math.min(1,(due-ms)/memoryTime)+')';
@@ -86,12 +88,14 @@ function chooseCard(n,value,ms) {
     const choice=selections[i];
     return response(mode,choice.value===p.answer,choice.at-started,choice.at,p.key);
   });
-  rows.push(...answers.slice().sort((a,b)=>a.at-b.at));
+  record(...answers.slice().sort((a,b)=>a.at-b.at));
   const hits=answers.filter(r=>r.correct).length;
   phase='review';due=ms+reviewTime;
   hud(ms);tick(hits===2);
   feedback(hits===2?'Both correct!':`${hits} of 2 correct`,hits===2);
   $('#board').innerHTML=`<div class="sample-title">Original order</div>
     ${cardGrid(round.cards.map((c,i)=>`<div class="original">Original ${round.order[i]}</div>${Cards.draw(c)}`))}
-    <div class="review">${round.prompts.map((p,i)=>`<span class="${answers[i].correct?'hit':'miss'}">${answers[i].correct?'✓':'✗'} ${p.id} · ${p.label} — <b>${p.answer}</b></span>`).join('')}</div>`;
+    <div class="review">${round.prompts.map((p,i)=>`<span class="${answers[i].correct?'hit':'miss'}">${answers[i].correct?'✓':'✗'} ${p.id} · ${p.label} — <b>${p.answer}</b></span>`).join('')}</div>
+    ${zen?button('nextSet','Next set','','secondary'):''}`;
+  if(zen)$('#nextSet').onclick=()=>memorize(clock.elapsed(performance.now()));
 }

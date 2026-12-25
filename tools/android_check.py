@@ -27,7 +27,10 @@ def control(label):
     raise AssertionError('Missing control ' + label)
 
 def tap(label):
-    left, top, right, bottom = control(label)
+    tap_bounds(control(label))
+
+def tap_bounds(bounds):
+    left, top, right, bottom = bounds
     adb('shell', 'input', 'tap', str((left + right) // 2), str((top + bottom) // 2))
 
 try:
@@ -53,9 +56,28 @@ try:
     tap('Difficult')
     control('How to read a card')
     screen('memory')
+    tap('Zen mode')
+    tap('Show cards')
+    control('Pick one answer in each row.')
+    screen('paired')
+    # Button labels may occur in both rows. Use their positions in reading order.
+    answers = {'Red', 'Blue', 'Green', 'Yellow', 'Black', 'White', 'Purple', 'Orange',
+               'Circle', 'Triangle', 'Rectangle', 'Square', '1', '2', '3', '4'}
+    choices = [[int(x) for x in re.findall(r'\d+', n.get('bounds'))]
+               for n in ElementTree.parse('build/ui.xml').iter()
+               if n.get('clickable') == 'true' and n.get('text') in answers]
+    assert len(choices) == 8, 'Both questions must be available at once'
+    tap_bounds(choices[4])
+    control('Pick the other answer to submit both.')
+    tap_bounds(choices[0])
+    control('Next set')
+    screen('review')
+    tap('Finish')
+    control('Zen session complete')
+    tap('Change mode')
     tap('How to read a card')
     control('Inner shape')
     screen('guide')
-    print('Passed Android safe area, launch, practice, timer, answer, pause, quit, mode switch and guide.')
+    print('Passed Android safe area, launch, practice, timer, answer, pause, quit, mode switch, simultaneous questions, Zen finish and guide.')
 finally:
     screen('last')

@@ -18,6 +18,15 @@ const storage = {
   }
 };
 let mode = 'easy', phase = 'idle', rows = [], clock, task, nextWord;
+let zen=false, totals=Mind.summary();
+const detailLimit=256;
+function record(...answers) {
+  for(const row of answers) {
+    Mind.add(totals,row);
+    rows.push(row);
+    if(zen && rows.length>detailLimit)rows.shift();
+  }
+}
 let started = 0, due = 0, beforePause, raf, audio, previousFocus;
 let sound = storage.read('sound', true);
 const modal = $('#modal');
@@ -62,16 +71,16 @@ function closeDialog() {
 modal.oncancel=e=>{e.preventDefault(); if(modal.dataset.locked!=='true')closeDialog();};
 modal.onclick=e=>{if(e.target===modal && modal.dataset.locked!=='true')closeDialog();};
 function help() {
-  show('How to play',`<p>Choose a difficulty and press <b>Start game</b>. You get 60 seconds of active play. The countdown before the round is free.</p>
+  show('How to play',`<p>Choose any difficulty. <b>Start game</b> gives you 60 seconds after a short countdown. <b>Zen mode</b> lets you play without a time limit. Press <b>Finish</b> whenever you want to save your results.</p>
   <div class="example"><strong>Black</strong>The ink is blue. Tap <b>Blue</b> or press <b>2</b>.</div>
   <h3>Easy</h3><p>Pick the ink color. Sometimes the color and the word agree. Use the buttons or the number keys in the same order, 1 to 5.</p>
   <h3>Medium</h3><p>The same ink rule applies while the word moves, the background shifts and a cat jumps in front of the letters. Tap the ink color even when the cat covers part of the word. Use Still mode to stop movement.</p>
-  <h3>Difficult</h3><p>Memorize four positions in 3.5 seconds. Once the cards turn over, use the <b>original</b> numbers to find your cards. Both questions appear together. Pick one answer per row, in either order. Use keys <b>1–4</b> for the first row and <b>5–8</b> for the second. You can change your first choice until you pick from the other row. Both answers submit together and score separately. Incomplete pairs do not count.</p>
-  ${button('reader','Explore a sample card','book','secondary')}
+  <h3>Difficult</h3><p>Memorize four positions in 3.5 seconds. In Zen, tap <b>Show cards</b> when ready and <b>Next set</b> after reviewing the answers. Once the cards turn over, use the <b>original</b> numbers to find your cards. Both questions appear together. Pick one answer per row, in either order. Use keys <b>1–4</b> for the first row and <b>5–8</b> for the second. You can change your first choice until you pick from the other row. Both answers submit together and score separately. Incomplete pairs do not count.</p>
+  ${button('help-reader','Explore a sample card','book','secondary')}
   <h3>Scoring</h3><p>A correct answer earns 50–100 points. Faster responses earn more. A mistake costs 25 points, down to zero. Accuracy is the percentage you get right.</p>
   <p>Press Escape or use Pause to take a break. Leaving this tab also pauses the game.</p>
   <h3>Why is it tricky?</h3><p>Reading a familiar word can compete with naming its ink color. That interference is the Stroop effect. This is a game for practice, not a clinical assessment.</p>`);
-  $('#reader').onclick=guide;
+  $('#help-reader').onclick=guide;
 }
 function renderModes() {
   $('#modes').innerHTML=Object.entries(modes).map(([id,m],i)=>`<button data-mode="${id}" aria-pressed="${mode===id}">${levelIcon(i)}${m.name}</button>`).join('');
@@ -79,12 +88,16 @@ function renderModes() {
   document.body.dataset.mode=mode;
 }
 function hud(ms) {
-  const s=stats(rows);
+  const s=Mind.metrics(totals);
   $('#score').textContent=s.score;
   $('#accuracy').textContent=(s.accuracy??0)+'%';
   updateTime(ms);
 }
 function updateTime(ms) {
+  if(zen) {
+    $('#time').textContent=totals.total;
+    return;
+  }
   const left=duration-ms;
   const time=Math.ceil(left/1000)+'s';
   if ($('#time').textContent!==time) $('#time').textContent=time;
@@ -112,19 +125,27 @@ function paint() {
   const el=$('.word');
   if (mode==='medium') {
     $('.stimulus').style.setProperty('--cat-direction',catDirection);
-    $('.stimulus').style.setProperty('--tint',['#e3eaff','#fff2cf','#ffe1e1','#e0faec','#f3e2ff'][rows.length%5]);
+    $('.stimulus').style.setProperty('--tint',['#e3eaff','#fff2cf','#ffe1e1','#e0faec','#f3e2ff'][totals.total%5]);
   }
   el.textContent=task.word;
   el.style.color=palette[task.ink];
   if (task.ink==='Yellow') el.style.color='#e6a000';
 }
+function setFormat(isZen) {
+  zen=isZen;
+  document.body.classList.toggle('zen',zen);
+  $('#clock-label').textContent=zen?'Answers':'Time left';
+  $('[data-icon=time]').innerHTML=icon(zen?'infinity':'time');
+}
 function lobby(selected=mode) {
   cancelAnimationFrame(raf);
-  phase='idle';rows=[];mode=selected;
+  phase='idle';rows=[];totals=Mind.summary();mode=selected;setFormat(false);
   document.body.classList.remove('running');
   renderModes();hud(0);feedback();
-  $('#action').innerHTML=button('start','Start game','play');
-  $('#start').onclick=start;
+  $('#action').innerHTML=button('start','Start game','play')+button('zen','Zen mode','infinity','secondary');
+  $('#zen').title='Play without a time limit';
+  $('#start').onclick=()=>start(false);
+  $('#zen').onclick=()=>start(true);
   $('#note').innerHTML=matchMedia('(pointer:coarse), (max-width:360px)').matches?'Tap a color to try the example.':icon('keyboard')+'Use keys 1–5 or click a color to play';
   if(mode==='difficult') return cardLobby();
   if(mode==='medium') {
@@ -135,17 +156,19 @@ function lobby(selected=mode) {
   task=mode==='medium'?{word:'Yellow',ink:'Red',answer:'Red',choices:inks}:{word:'Black',ink:'Blue',answer:'Blue',choices:inks};
   wordBoard();paint();
 }
-function start() {
+function start(isZen=false) {
   unlock(); cancelAnimationFrame(raf);
   document.body.classList.add('running');
-  nextWord=Mind.words(); rows=[]; phase='count';
+  nextWord=Mind.words(); rows=[];totals=Mind.summary();phase='count';
+  setFormat(isZen);
   hud(0);feedback();
+  window.scrollTo(0,0);
+  $('#note').textContent=modes[mode].name+(zen?' · Zen mode · No time limit':' · 60 seconds');
+  if(zen) return begin(performance.now());
   $('#board').innerHTML=`<div class="done"><h2>Get ready</h2><div class="count">3</div></div>`;
   $('#action').innerHTML=button('cancel','Cancel','','secondary');
   $('#cancel').onclick=()=>lobby();
-  $('#note').textContent=modes[mode].name+' · 60 seconds';
   due=performance.now()+1800;
-  window.scrollTo(0,0);
   raf=requestAnimationFrame(loop);
 }
 function nextTask(ms) {
@@ -153,9 +176,10 @@ function nextTask(ms) {
   phase='answer';task=nextWord();paint();
 }
 function begin(now) {
-  clock=new Clock(now);
-  $('#action').innerHTML=button('pause','Pause','pause','secondary');
+  clock=new Clock(now,zen);
+  $('#action').innerHTML=button('pause','Pause','pause','secondary')+(zen?button('finish','Finish','check'):'');
   $('#pause').onclick=pause;
+  if(zen)$('#finish').onclick=()=>finish();
   if(mode==='difficult') return memorize(0);
   wordBoard();
   nextTask(0);
@@ -166,7 +190,7 @@ function loop(now) {
     else $('.count').textContent=Math.ceil((due-now)/600);
   } else {
     const ms=clock.elapsed(now);
-    if (ms>=duration) return finish();
+    if (clock.expired(now)) return finish();
     updateTime(ms);
     if(mode==='difficult') cardTimer(ms);
   }
@@ -177,7 +201,7 @@ function answer(value,promptIndex) {
   if (mode==='difficult') {
     if(phase!=='answer')return;
     const ms=clock.elapsed(performance.now());
-    if(ms>=duration)return finish();
+    if(ms>=clock.limit)return finish();
     if(ms-started>=100)chooseCard(promptIndex,value,ms);
     return;
   }
@@ -189,34 +213,36 @@ function answer(value,promptIndex) {
     return;
   }
   const ms=clock.elapsed(performance.now());
-  if (ms>=duration) return finish();
+  if (ms>=clock.limit) return finish();
   if (ms-started<100) return;
   const row=response(mode,correct,ms-started,ms,task.congruent?'match':'conflict');
-  rows.push(row);hud(ms);tick(correct);
+  record(row);hud(ms);tick(correct);
   feedback(correct?`+${row.quality} points  ·  ${row.ms} ms`:`The answer was ${task.answer}`,correct);
   nextTask(ms);
 }
 function finish() {
   cancelAnimationFrame(raf);
-  phase='done';hud(duration);feedback();
-  results();
+  const played=clock.elapsed(performance.now());
+  phase='done';hud(played);feedback();
+  results(played);
   $('#action').innerHTML=button('again','Play again','replay')+button('menu','Change mode','','secondary');
-  $('#again').onclick=start;$('#menu').onclick=()=>lobby();
+  $('#again').onclick=()=>start(zen);$('#menu').onclick=()=>lobby();
   window.scrollTo(0,0);
 }
 function pause() {
   if (phase==='count') return lobby();
   if (!['answer','memory','review'].includes(phase)) return;
   const now=performance.now();
-  if(clock.elapsed(now)>=duration)return finish();
+  if(clock.expired(now))return finish();
   beforePause=phase;phase='paused';clock.pause(now);
   cancelAnimationFrame(raf);
   $('#board').style.visibility='hidden';
-  show('Game paused',`<p>${modes[mode].name} · ${Math.ceil((duration-clock.elapsed(now))/1000)} seconds left. Quitting discards this round.</p>
-    <div class="actions">${button('resume','Resume','play')}${button('quit','Quit game','','secondary')}</div>`,false);
+  show('Game paused',`<p>${modes[mode].name} · ${zen?'Zen mode · '+totals.total+' answers':Math.ceil((duration-clock.elapsed(now))/1000)+' seconds left'}. Quitting discards this round.</p>
+    <div class="actions">${button('resume','Resume','play')}${zen?button('saveZen','Finish','check','secondary'):''}${button('quit','Quit game','','secondary')}</div>`,false);
+  if(zen)$('#saveZen').onclick=()=>{closeDialog();$('#board').style.visibility='';finish();};
   $('#resume').onclick=()=>{
     closeDialog(); $('#board').style.visibility='';
-    clock.resume(performance.now());phase=beforePause;raf=requestAnimationFrame(loop);
+    clock.resume(performance.now());phase=beforePause;if(!zen)raf=requestAnimationFrame(loop);
   };
   $('#quit').onclick=()=>{closeDialog();$('#board').style.visibility='';lobby();};
 }

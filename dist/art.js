@@ -8,6 +8,7 @@ const drawings = {
   target:'<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.3"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
   trophy:'<path d="M6.5 4h11v4q0 7-5.5 7T6.5 8zM6 6H2.5c0 4 1 6 5.2 6M18 6h3.5c0 4-1 6-5.2 6M12 15v4m-4 2h8m-6-2h4"/>',
   play:'<path fill="currentColor" stroke-width="1.4" d="M6 4.7q0-2 2-1l12 7.2q2 1.1 0 2.2L8 20.3q-2 1-2-1z"/>',
+  infinity:'<path d="M12 12c-2.3-3-4.1-5-6.3-5a5 5 0 0 0 0 10c4.5 0 8-10 12.6-10a5 5 0 0 1 0 10c-2.2 0-4-2-6.3-5Z"/>',
   pause:'<path stroke-width="4" d="M8 5v14m8-14v14"/>',
   close:'<path d="m6 6 12 12M18 6 6 18"/>',
   keyboard:'<rect x="1" y="5" width="22" height="14" rx="3"/><path d="M5 9h.01M9.5 9h.01M14 9h.01M18.5 9h.01M5 12.4h.01M9.5 12.4h.01M14 12.4h.01M18.5 12.4h.01M9 16h6"/>',

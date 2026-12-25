@@ -43,31 +43,58 @@
   function mean(values) {
     return values.length ? Math.round(values.reduce((a,b)=>a+b,0) / values.length) : null;
   }
-  function stats(rows) {
-    let score = 0, right = 0, streak = 0, best = 0;
-    for (const row of rows) {
-      if (row.correct) {
-        score += row.quality;
-        right++;
-        best = Math.max(best, ++streak);
-      } else {
-        streak = 0;
-        score = Math.max(0, score-25);
-      }
-    }
-    return {score,right,best,streak,total:rows.length,accuracy:rows.length ? Math.round(right*100/rows.length) : null,
-      speed:mean(rows.map(r=>r.ms)),quality:mean(rows.map(r=>r.quality))};
+  // Fold answers into a bounded summary. Compact chart bins in pairs so even
+  // an open-ended session keeps its complete trend without retaining every tap.
+  function summary() {
+    return {score:0,right:0,streak:0,best:0,total:0,ms:0,quality:0,
+      match:[0,0],conflict:[0,0],firstMiss:null,width:1,bins:[]};
   }
+  function add(s,row) {
+    if(row.correct) {
+      s.score+=row.quality;
+      s.right++;s.best=Math.max(s.best,++s.streak);
+      if(['match','conflict'].includes(row.condition)) {
+        s[row.condition][0]+=row.ms;s[row.condition][1]++;
+      }
+    } else {
+      s.streak=0;s.score=Math.max(0,s.score-25);
+      s.firstMiss??=row.condition;
+    }
+    s.total++;s.ms+=row.ms;s.quality+=row.quality;
+    if(!s.bins.length || s.bins.at(-1).count===s.width) {
+      if(s.bins.length===16) {
+        const merged=[];
+        for(let i=0;i<16;i+=2) {
+          const a=s.bins[i], b=s.bins[i+1];
+          merged.push({count:a.count+b.count,ms:a.ms+b.ms,quality:a.quality+b.quality});
+        }
+        s.width*=2;
+        s.bins=merged;
+      }
+      s.bins.push({count:0,ms:0,quality:0});
+    }
+    const bin=s.bins.at(-1);
+    bin.count++;bin.ms+=row.ms;bin.quality+=row.quality;
+    return s;
+  }
+  function metrics(s) {
+    const {score,right,streak,best,total}=s;
+    const average=value=>total?Math.round(value/total):null;
+    return {score,right,best,streak,total,accuracy:average(right*100),speed:average(s.ms),quality:average(s.quality)};
+  }
+  function aggregate(rows) {return rows.reduce(add,summary());}
+  function stats(rows) {return metrics(aggregate(rows));}
   class Clock {
-    constructor(start) { this.start = start; this.frozen = null; }
-    elapsed(now) { return Math.max(0, Math.min(duration, (this.frozen ?? now) - this.start)); }
+    constructor(start,zen=false) { this.start = start; this.frozen = null; this.limit=zen?Infinity:duration; }
+    elapsed(now) { return Math.max(0, Math.min(this.limit, (this.frozen ?? now) - this.start)); }
+    expired(now) { return this.elapsed(now)>=this.limit; }
     pause(now) { if (this.frozen === null) this.frozen = now; }
     resume(now) {
       if (this.frozen !== null) this.start += now - this.frozen;
       this.frozen = null;
     }
   }
-  const engine = {palette, inks, duration, pick, shuffle, words, response, mean, stats, Clock};
+  const engine = {palette, inks, duration, pick, shuffle, words, response, mean, stats, summary, aggregate, add, metrics, Clock};
   if (typeof module !== 'undefined') module.exports = engine;
   root.Mind = engine;
 })(globalThis);

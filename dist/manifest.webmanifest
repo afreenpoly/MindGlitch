@@ -1,7 +1,7 @@
 {
   "name": "MindGlitch · Stroop Test",
   "short_name": "MindGlitch",
-  "description": "A 60-second ink, distraction and memory challenge.",
+  "description": "Play timed or unlimited Zen challenges with ink, distractions and memory.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

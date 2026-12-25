@@ -146,3 +146,72 @@ test('Medium changes the distraction without moving the five ink targets',()=>{
   p.run('lobby("easy")');
   assert.doesNotMatch(p.find('#board').innerHTML,/class="cat"/);
 });
+
+for(const mode of ['easy','medium']){
+  test(mode+' Zen has no deadline, saves by choice, and replays in the same format',()=>{
+    const p=player();
+    p.run('lobby("'+mode+'")');p.find('#zen').onclick();
+    assert.equal(p.run('phase'),'answer');
+    p.advance(181000);p.run('answer(task.answer)');
+    assert.equal(p.run('phase'),'answer');
+    assert.equal(p.run('rows[0].ms'),181000);
+    p.run('pause()');p.add(95000);p.find('#resume').onclick();
+    p.add(520);p.run('answer(task.answer)');
+    p.find('#finish').onclick();
+    assert.equal(p.run('phase'),'done');
+    assert.equal(p.run('readSessions()[0].played'),181520);
+    assert.equal(p.run('readSessions()[0].zen'),true);
+    p.find('#again').onclick();
+    assert.equal(p.run('zen'),true);
+    assert.equal(p.run('rows.length'),0);
+    p.run('pause()');p.find('#saveZen').onclick();
+    assert.equal(p.run('readSessions().length'),1);
+  });
+}
+test('Zen Difficult lets players control the reveal and review, and discards unfinished pairs',()=>{
+  const p=player();p.run('lobby("difficult");start(true)');
+  p.advance(100000);assert.equal(p.run('phase'),'memory');
+  p.find('#flip').onclick();p.add(63000);
+  p.run('answer(round.prompts[1].answer,1)');p.add(7000);
+  p.run('answer(round.prompts[0].answer,0)');
+  p.advance(120000);assert.equal(p.run('phase'),'review');
+  p.find('#nextSet').onclick();
+  p.find('#flip').onclick();p.add(2000);p.run('answer(round.prompts[0].answer,0)');
+  p.find('#finish').onclick();
+  assert.equal(p.run('sessions[0].rows.length'),2);
+  assert.equal(p.run('gameStats(readSessions()[0]).speed'),66500);
+  assert.equal(p.run('gameStats(readSessions()[0]).accuracy'),100);
+});
+test('Zen totals, charts and history survive 2500 answers in bounded storage',()=>{
+  const p=player();p.run("start(true)");
+  for(let i=0;i<2500;i++){
+    p.add(1000);p.run(i%10?'answer(task.answer)':'answer(task.choices.find(c=>c!==task.answer))');
+  }
+  assert.equal(p.run('rows.length'),256);
+  p.find('#finish').onclick();
+  assert.equal(p.run('gameStats(readSessions()[0]).total'),2500);
+  assert.equal(p.run('gameStats(readSessions()[0]).accuracy'),90);
+  assert.equal(p.run('gameStats(readSessions()[0]).best'),9);
+  assert.equal(p.run('gameStats(readSessions()[0]).speed'),1000);
+  assert.equal(p.run('readSessions()[0].summary.bins.reduce((n,b)=>n+b.count,0)'),2500);
+  p.find('#charts').onclick();
+  assert.match(p.find('.modal-content').innerHTML,/Review last 256 answers/);
+  assert.doesNotMatch(p.find('.modal-content').innerHTML,/NaN|undefined/);
+});
+test('legacy games stay timed and Zen comparisons only use earlier Zen results',()=>{
+  const p=player();
+  const earlier={date:1,mode:'easy',rows:[{ms:999,correct:true,quality:80,at:999,condition:'match'}]};
+  p.storage.set('mg:games.v1',JSON.stringify([earlier]));
+  for(let i=0;i<2;i++) {
+    p.run("Date.now=()=>"+(i+2)+";start(true)");p.add(440);p.run('answer(task.answer);finish()');
+    p.find('#charts').onclick();
+    const doc=p.find('.modal-content').innerHTML;
+    if(i===0)assert.doesNotMatch(doc,/Earlier average/);
+    else assert.match(doc,/Earlier average · 440 ms/);
+    p.run('closeDialog()');
+  }
+  p.run('historyView("easy",false)');
+  assert.match(p.find('.modal-content').innerHTML,/Easy \(1\)/);
+  p.find('#zen-history').onclick();
+  assert.match(p.find('.modal-content').innerHTML,/Easy \(2\)/);
+});
