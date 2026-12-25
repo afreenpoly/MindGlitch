@@ -28,15 +28,19 @@
       top:pick(colors),topInk:pick(colors,topBg),topBg,
       bottom:pick(shapes),bottomInk:pick(colors,bottomBg),bottomBg};
   }
-  function makeRound() {
+  // The timed game keeps its two independent rows. Zen builds one longer
+  // question every three sets, starting with the most visible features.
+  const simple=['bg','shape','shapeInk','inner','digit','digitInk'];
+  function makeRound(zenSet=0) {
     const order=shuffle(numbers);
     // Derange the overlay numbers so looking for the visible digit never locates the right card.
     const shift=pick([1,2,3]);
     const cards=order.map((_,i)=>card(order[(i+shift)%4]));
-    const keys=shuffle(Object.keys(fields));
-    const prompts=shuffle(numbers).slice(0,2).map((id,i)=>{
+    const count=zenSet>6?4:zenSet>3?3:2;
+    const keys=shuffle(zenSet && count===2?simple:Object.keys(fields));
+    const prompts=shuffle(numbers).slice(0,count).map((id,i)=>{
       const key=keys[i], index=order.indexOf(id),answer=cards[index][key];
-      const choices=shuffle([answer,...shuffle(fields[key][1].filter(v=>v!==answer)).slice(0,3)]);
+      const choices=zenSet?fields[key][1]:shuffle([answer,...shuffle(fields[key][1].filter(v=>v!==answer)).slice(0,3)]);
       return {id,key,index,label:fields[key][0],choices,answer};
     });
     return {order,cards,prompts};

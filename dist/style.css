@@ -436,3 +436,59 @@ td,th{padding:7px 4px;border-bottom:1px solid var(--line)}
  .zen .done{min-height:165px}
  .zen .original{font-size:.8rem;margin-bottom:2px}
 }
+
+/* One Zen question, with a shared set of choices for its highlighted part. */
+.set-clock{display:grid;grid-template-columns:4em 1fr 4em;align-items:center;gap:12px;margin:14px 0 8px;font-size:.92rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+.set-clock>b:first-child{text-align:left}
+.set-clock>div{height:7px;border-radius:5px;background:#f1edf9;overflow:hidden}
+#set-bar{background:#ffaf21;border-radius:inherit;height:100%;transform-origin:center}
+#set-time{text-align:right;font-size:1.14rem;color:var(--ink)}
+.urgent #set-bar{background:#e74358}
+.urgent #set-time{color:#b42442}
+.compound{font-size:1.12rem;line-height:1.45;font-weight:700;text-wrap:balance}
+.compound b{white-space:nowrap}
+#active-part{color:#6132d5;background:#efe9ff;box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:5px}
+.slots{display:flex;gap:8px;justify-content:center;margin:14px auto}
+.slots button{flex:1;max-width:150px;min-height:43px;color:var(--purple);background:white;border:1px solid #d2c9ed;border-radius:11px;overflow-wrap:anywhere}
+.slots button[aria-pressed=true]{border:2px solid var(--purple);background:#f7f4ff;color:#582bc6}
+.zen-board .choices{gap:8px;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;min-height:100px}
+.zen-board .choice{min-height:46px}
+.zen-board .choice[aria-pressed=true] kbd{color:var(--ink)}
+.zen .review{gap:3px}
+.zen .memory-meter{margin-top:14px}
+@media(max-width:700px){
+ .set-clock{font-size:.81rem;margin:8px 0 5px;gap:6px}
+ .compound{font-size:1rem;line-height:1.32}
+ .zen-board .choices,.slots{gap:5px}
+ .slots{margin:10px auto}
+ .zen-board .choice,.slots button{font-size:clamp(.69rem,3.5vw,.98rem);letter-spacing:-.025em;min-height:44px;border-radius:10px}
+ .zen-board kbd{display:none}
+ .zen-board .choices{min-height:93px}
+ .zen .review{font-size:.9rem}
+}
+@media(max-width:650px) and (orientation:portrait){
+ .zen.running[data-mode=difficult] .card-grid{max-width:min(34svh,77vw)}
+ .zen.running[data-mode=difficult] .track{margin-top:8px}
+ .zen.running[data-mode=difficult] .game{padding-block:12px 16px}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .zen.running[data-mode=difficult] .card-grid{max-width:30svh}
+ .zen-board .compound{font-size:.89rem}
+ .slots{margin:6px auto}
+ .zen .review{font-size:.81rem}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .zen-board,.zen .memorize,.zen .solutions{display:grid;grid-template-columns:min(55svh,38%) 1fr;gap:0 14px;align-items:center}
+ .zen.running[data-mode=difficult] .card-grid{grid-area:1/1/5/2;width:100%;grid-template-columns:1fr 1fr;gap:5px}
+ .zen .memorize .memory-meter{width:90%}
+ .zen.running[data-mode=difficult] .memorize .sample-title{display:block}
+ .zen-board .set-clock{margin:0;font-size:.79rem}
+ .zen-board .compound{font-size:.91rem;line-height:1.22}
+ .slots{margin:5px 0}
+ .zen-board .choices,.slots{gap:4px}
+ .zen-board .choices{min-height:78px}
+ .zen-board kbd{display:none}
+ .zen.running[data-mode=difficult] .zen-board button{font-size:clamp(.68rem,1.9vw,.94rem);min-height:37px}
+ .zen .solutions .original{font-size:.72rem;line-height:1}
+ .zen .solutions .review{font-size:.8rem}
+}

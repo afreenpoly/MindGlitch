@@ -11,14 +11,15 @@ def adb(*args):
 def screen(name):
     Path('build/' + name + '.png').write_bytes(adb('exec-out', 'screencap', '-p'))
 
-def control(label):
+def control(label, prefix=False):
     for _ in range(5):
         try:
             adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml')
             raw = adb('exec-out', 'cat', '/sdcard/ui.xml')
             Path('build/ui.xml').write_bytes(raw)
             for node in ElementTree.fromstring(raw).iter():
-                if label in (node.get('text'), node.get('content-desc')):
+                labels = (node.get('text', ''), node.get('content-desc', ''))
+                if label in labels or (prefix and any(s.startswith(label) for s in labels)):
                     print('Found', label, node.get('bounds'))
                     return [int(x) for x in re.findall(r'\d+', node.get('bounds'))]
         except (subprocess.SubprocessError, ElementTree.ParseError):
@@ -32,6 +33,17 @@ def tap(label):
 def tap_bounds(bounds):
     left, top, right, bottom = bounds
     adb('shell', 'input', 'tap', str((left + right) // 2), str((top + bottom) // 2))
+
+def choose_part(part):
+    control(f'Part {part} of 2', prefix=True)
+    answers = {'Red', 'Blue', 'Green', 'Yellow', 'Black', 'White', 'Purple', 'Orange',
+               'Circle', 'Triangle', 'Rectangle', 'Square', '1', '2', '3', '4'}
+    choices = [[int(x) for x in re.findall(r'\d+', n.get('bounds'))]
+               for n in ElementTree.parse('build/ui.xml').iter()
+               if n.get('clickable') == 'true' and n.get('text') in answers]
+    assert len(choices) in (4, 8), 'Expected a single bank of choices'
+    screen(f'zen-part-{part}')
+    tap_bounds(choices[-1])
 
 try:
     control('Start game')
@@ -57,27 +69,22 @@ try:
     control('How to read a card')
     screen('memory')
     tap('Zen mode')
-    tap('Show cards')
-    control('Pick one answer in each row.')
-    screen('paired')
-    # Button labels may occur in both rows. Use their positions in reading order.
-    answers = {'Red', 'Blue', 'Green', 'Yellow', 'Black', 'White', 'Purple', 'Orange',
-               'Circle', 'Triangle', 'Rectangle', 'Square', '1', '2', '3', '4'}
-    choices = [[int(x) for x in re.findall(r'\d+', n.get('bounds'))]
-               for n in ElementTree.parse('build/ui.xml').iter()
-               if n.get('clickable') == 'true' and n.get('text') in answers]
-    assert len(choices) == 8, 'Both questions must be available at once'
-    tap_bounds(choices[4])
-    control('Pick the other answer to submit both.')
-    tap_bounds(choices[0])
+    choose_part(1)
+    choose_part(2)
     control('Next set')
     screen('review')
+    tap('Next set')
+    control('Part 1 of 2', prefix=True)
+    time.sleep(15)
+    control('Time’s up', prefix=True)
+    control('Next set')
+    screen('timeout')
     tap('Finish')
     control('Zen session complete')
     tap('Change mode')
     tap('How to read a card')
     control('Inner shape')
     screen('guide')
-    print('Passed Android safe area, launch, practice, timer, answer, pause, quit, mode switch, simultaneous questions, Zen finish and guide.')
+    print('Passed Android safe area, launch, practice, timer, answer, pause, quit, mode switch, Zen parts, timeout, finish and guide.')
 finally:
     screen('last')
