@@ -70,8 +70,8 @@ test('both card questions appear at reveal and commit in either order without le
   p.run("answer('1',0)");assert.equal(p.run('phase'),'memory');
   p.advance(1);
   const board=p.find('#board').innerHTML;
-  assert.equal(board.match(/class="prompt"/g).length,2);
-  assert.equal(board.match(/class="choice"/g).length,8);
+  assert.equal(p.find('.slots').innerHTML.match(/data-slot=/g).length,2);
+  assert.equal(board.match(/class="choice"/g).length,16);
   p.advance(901);p.run('answer(round.prompts[1].answer,1)');
   assert.equal(p.run('rows.length'),0);
   assert.equal(p.find('#board').innerHTML,board);
@@ -83,14 +83,15 @@ test('both card questions appear at reveal and commit in either order without le
   p.advance(1600);assert.equal(p.run('phase'),'memory');
   p.advance(60000);assert.equal(p.run('sessions[0].rows.length'),2);
 });
-test('1–4 and 5–8 address different prompts, allow edits and preserve choices through pause',()=>{
+test('Names and literal digits use the same keypad, allow edits and preserve choices through pause',()=>{
   const p=player();p.start('difficult');p.advance(3500);p.advance(500);
   const key=k=>p.listeners.keydown({key:String(k),preventDefault(){}});
-  const first=p.run('round.prompts[0].choices.indexOf(round.prompts[0].answer)+1');
-  key(first%4+1);p.advance(300);key(first);
+  key(3);assert.equal(p.run('selections[0].value'),'3');
+  key('Backspace');p.advance(300);
+  for(const letter of p.run('round.prompts[0].answer'))key(letter);
   p.run('pause()');p.add(45000);p.find('#resume').onclick();
   p.advance(550);
-  key(p.run('round.prompts[1].choices.indexOf(round.prompts[1].answer)+5'));
+  for(const letter of p.run('round.prompts[1].answer'))key(letter);
   assert.equal(p.run('stats(rows).accuracy'),100);
   assert.equal(p.run('rows[0].ms'),800);
   assert.equal(p.run('rows[1].ms'),1350);
@@ -135,6 +136,17 @@ test('the offline cache and manifest refer to shipped assets',()=>{
   for(const item of JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8')).icons)
     assert(paths.includes(item.src));
 });
+test('Every word fill matches its labeled target in both modes',()=>{
+  for(const mode of ['easy','medium']){
+    const p=player();p.start(mode);
+    for(const ink of ['Red','Blue','Green','Black','Yellow']){
+      p.run(`task={word:'Blue',ink:'${ink}'};paint()`);
+      const color=p.find('.word').style['--paint'];
+      assert.equal(color,p.run('palette[task.ink]'));
+      assert(p.find('#board').innerHTML.includes(`style="--paint:${color}">${ink}</span>`));
+    }
+  }
+});
 test('Medium changes the distraction without moving the five ink targets',()=>{
   const p=player();
   p.run("lobby('medium')");
@@ -145,6 +157,18 @@ test('Medium changes the distraction without moving the five ink targets',()=>{
   assert.deepEqual(Array.from(p.run('task.choices')),['Red','Blue','Green','Black','Yellow']);
   p.run('lobby("easy")');
   assert.doesNotMatch(p.find('#board').innerHTML,/class="cat"/);
+});
+test('The keypad accepts off-category guesses without hints or reordering',()=>{
+  const p=player();p.run('lobby("difficult");start(true)');
+  p.find('#flip').onclick();p.advance(500);
+  const board=p.find('#board').innerHTML;
+  assert.equal(board.match(/class="choice"/g).length,16);
+  p.run("answer(round.prompts[0].key==='digit'?'Blue':'4',0)");
+  assert.equal(p.run('activePart'),1);
+  assert.equal(p.run('rows.length'),0);
+  assert.equal(p.find('#board').innerHTML,board);
+  p.run('answer(round.prompts[1].answer,1)');
+  assert.equal(p.run('stats(rows).accuracy'),50);
 });
 test('Medium changes both background cues without using the answer as a cue',()=>{
   const p=player();
@@ -239,7 +263,7 @@ test('Difficult Zen shows all parts together and advances perfect sets immediate
       }
       const choice=p.run('round.prompts[activePart].answer');
       if(i%2===0)for(const letter of choice)key(letter);
-      else key(String(p.run('round.prompts[activePart].choices.indexOf(round.prompts[activePart].answer)+1')));
+      else p.find('#board').onclick({target:{closest:()=>({dataset:{value:choice}})}});
     }
     assert.equal(p.run('phase'),'memory');
     assert.equal(p.run('setNumber'),++set);

@@ -43,7 +43,7 @@ def choose_part(part):
     choices = [[int(x) for x in re.findall(r'\d+', n.get('bounds'))]
                for n in ElementTree.parse('build/ui.xml').iter()
                if n.get('clickable') == 'true' and n.get('text') in answers]
-    assert len(choices) in (4, 8), 'Expected a single bank of choices'
+    assert len(choices) == len(answers), 'Expected a single bank of choices'
     screen(f'zen-part-{part}')
     tap_bounds(choices[-1])
 

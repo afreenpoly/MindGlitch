@@ -28,8 +28,8 @@
       top:pick(colors),topInk:pick(colors,topBg),topBg,
       bottom:pick(shapes),bottomInk:pick(colors,bottomBg),bottomBg};
   }
-  // The timed game keeps its two independent rows. Zen builds one longer
-  // question every three sets, starting with the most visible features.
+  // Every slot accepts the same vocabulary, including plausible wrong categories.
+  const keypad=[...colors,...shapes,...numbers];
   const simple=['bg','shape','shapeInk','inner','digit','digitInk'];
   function makeRound(zenSet=0) {
     const order=shuffle(numbers);
@@ -40,8 +40,7 @@
     const keys=shuffle(zenSet && count===2?simple:Object.keys(fields));
     const prompts=shuffle(numbers).slice(0,count).map((id,i)=>{
       const key=keys[i], index=order.indexOf(id),answer=cards[index][key];
-      const choices=zenSet?fields[key][1]:shuffle([answer,...shuffle(fields[key][1].filter(v=>v!==answer)).slice(0,3)]);
-      return {id,key,index,label:fields[key][0],choices,answer};
+      return {id,key,index,label:fields[key][0],choices:keypad,answer};
     });
     return {order,cards,prompts};
   }
@@ -72,7 +71,7 @@
       ${label('top',59)}${label('bottom',156)}
     </svg>`;
   }
-  const api={makeRound,draw,fields,example,sample,numbers,shapes};
+  const api={makeRound,draw,fields,example,sample,numbers,shapes,keypad};
   if(typeof module!=='undefined') module.exports=api;
   root.Cards=api;
 })(globalThis);

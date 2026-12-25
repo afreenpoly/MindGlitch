@@ -1,5 +1,5 @@
 // Only this app's static assets are cached. Online fetches always take priority.
-const version='mg-offline-6';
+const version='mg-offline-7';
 const assets=['./','index.html','style.css','engine.js','art.js','cards.js','challenge.js','results.js','app.js','install.js','logo.svg','apple.png','icon-192.png','icon-512.png','manifest.webmanifest','fonts/DMSans_400Regular.woff','fonts/DMSans_700Bold.woff'];
 const paths=new Set(assets.map(a=>new URL(a,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(cache=>cache.addAll(assets))));

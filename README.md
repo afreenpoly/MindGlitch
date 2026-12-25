@@ -15,7 +15,7 @@ Use the on-screen buttons, a mouse or the number keys. **Pause** or **Escape** h
 | --- | --- | --- |
 | Easy | If the word Black is printed in blue, choose Blue. | 1 Red, 2 Blue, 3 Green, 4 Black, 5 Yellow |
 | Medium | Keep matching the ink as a cat crosses the moving word. The background shifts between two other colors and can match the misleading word. Still mode stops motion and keeps the background neutral. | Same five fixed controls |
-| Difficult | Memorize four original positions and use them after the cards flip. | In 60-second games, answer both rows. In Zen, answer one question with two to four parts. |
+| Difficult | Memorize four original positions and use them after the cards flip. | Use one fixed keypad for two parts in timed games or two to four parts in Zen. |
 
 ### Reading a Difficult card
 
@@ -32,11 +32,11 @@ If the original order was **1, 4, 2, 3**, original **2** is the third card. Use 
 | Color word, ink or background | The top word, its letters or its strip |
 | Shape word, ink or background | The bottom word, its letters or its strip |
 
-**60 seconds.** Answer either row first. Keys 1–4 select the upper row and 5–8 the lower row. You can change your selection until you answer the other row. Both submit together. Incomplete pairs do not affect your score or accuracy. Play advances after a 1.6-second review. The clock includes memorization and review.
+**60 seconds.** Both formats use the same 16 keys. Tap colors, shapes and digits in order, or type their names or digits. Select a slot to revise it before completing the phrase. Both submit together. Incomplete pairs do not affect your score or accuracy. Play advances after a 1.6-second review. The clock includes memorization and review.
 
 **Difficult Zen.** A question might ask you to find the outer shape (2) and number color (4). Use the original numbers in parentheses. Sets 1–3 ask for two simple details. Sets 4–6 ask for three details from the full list above. From set 7 onward, each question asks for four details.
 
-The 15-second clock starts when the cards flip. Tap a choice for the highlighted part, use the numbered shortcuts or type the answer on a physical keyboard. Tap a slot to edit it before the final answer submits the set. The bar turns red and the ticks sharpen in the last three seconds. **Pause** freezes the clock. You can mute sounds in the header or the pause menu.
+The 15-second clock starts when the cards flip. Tap a choice for the highlighted part, or type the answer on a physical keyboard. Tap a slot to edit it before the final answer submits the set. The bar turns red and the ticks sharpen in the last three seconds. **Pause** freezes the clock. You can mute sounds in the header or the pause menu.
 
 Each part scores independently, with response time measured from reveal to final selection. Get every part right and the next memorization period starts immediately. A mistake or timeout lets you review the solutions and tap **Next set** when ready. At timeout, selections count and blanks are misses at 15 seconds. Finishing early discards the unfinished set. **Play again** restarts at set 1.
 
