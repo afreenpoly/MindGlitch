@@ -3,7 +3,8 @@ const $ = s=>document.querySelector(s);
 const {inks,palette,stats,Clock,duration,response} = Mind;
 const modes = {
   easy: {name:'Easy',rule:'Match the <b>ink color</b> and ignore the word.'},
-  medium: {name:'Medium',rule:'Follow the <b>ink color</b>. Ignore the cat and the background.'}
+  medium: {name:'Medium',rule:'Follow the <b>ink color</b>. Ignore the cat and the background.'},
+  difficult:{name:'Difficult',rule:'Remember the <b>original numbers</b>. Then answer two questions.'}
 };
 const storage = {
   available:true,
@@ -65,9 +66,12 @@ function help() {
   <div class="example"><strong>Black</strong>The ink is blue. Tap <b>Blue</b> or press <b>2</b>.</div>
   <h3>Easy</h3><p>Pick the ink color. Sometimes the color and the word agree. Use the buttons or the number keys in the same order, 1 to 5.</p>
   <h3>Medium</h3><p>The same ink rule applies while the word moves, the background shifts and a cat sneaks across the board. Choose Still mode to stop movement while keeping the other distractions.</p>
+  <h3>Difficult</h3><p>Memorize four positions in 3.5 seconds. Once the cards turn over, use the <b>original</b> numbers to find your cards. Answer each question with one tap or keys 1–4. Each answer counts separately.</p>
+  ${button('reader','Explore a sample card','book','secondary')}
   <h3>Scoring</h3><p>A correct answer earns 50–100 points. Faster responses earn more. A mistake costs 25 points, down to zero. Accuracy is the percentage you get right.</p>
   <p>Press Escape or use Pause to take a break. Leaving this tab also pauses the game.</p>
   <h3>Why is it tricky?</h3><p>Reading a familiar word can compete with naming its ink color. That interference is the Stroop effect. This is a game for practice, not a clinical assessment.</p>`);
+  $('#reader').onclick=guide;
 }
 function renderModes() {
   $('#modes').innerHTML=Object.entries(modes).map(([id,m],i)=>`<button data-mode="${id}" aria-pressed="${mode===id}">${levelIcon(i)}${m.name}</button>`).join('');
@@ -118,6 +122,7 @@ function lobby(selected=mode) {
   $('#action').innerHTML=button('start','Start game','play');
   $('#start').onclick=start;
   $('#note').innerHTML=matchMedia('(pointer:coarse)').matches?'Tap a color to try the example.':icon('keyboard')+'Use keys 1–5 or click a color to play';
+  if(mode==='difficult') return cardLobby();
   if(mode==='medium') {
     $('#note').innerHTML=button('motion','','','plain');
     $('#motion').onclick=()=>{still=!still;storage.write('still',still);updateMotion();};
@@ -147,6 +152,7 @@ function begin(now) {
   clock=new Clock(now);
   $('#action').innerHTML=button('pause','Pause','pause','secondary');
   $('#pause').onclick=pause;
+  if(mode==='difficult') return memorize(0);
   wordBoard();
   nextTask(0);
 }
@@ -158,10 +164,12 @@ function loop(now) {
     const ms=clock.elapsed(now);
     if (ms>=duration) return finish();
     updateTime(ms);
+    if(mode==='difficult') cardTimer(ms);
   }
   raf=requestAnimationFrame(loop);
 }
 function answer(value) {
+  if (phase==='idle' && mode==='difficult') return;
   if (!['idle','answer'].includes(phase)||modal.open||!task.choices.includes(value)) return;
   const correct=value===task.answer;
   if (phase==='idle') {
@@ -172,6 +180,7 @@ function answer(value) {
   const ms=clock.elapsed(performance.now());
   if (ms>=duration) return finish();
   if (ms-started<100) return;
+  if(mode==='difficult')return cardAnswer(ms,correct);
   const row=response(mode,correct,ms-started,ms,task.congruent?'match':'conflict');
   rows.push(row);hud(ms);tick(correct);
   feedback(correct?`+${row.quality} points  ·  ${row.ms} ms`:`The answer was ${task.answer}`,correct);
@@ -215,6 +224,7 @@ document.addEventListener('keydown',e=>{
   if (e.repeat||e.altKey||e.ctrlKey||e.metaKey||modal.open) return;
   if (e.key==='Escape' && playing()) {e.preventDefault();pause();}
   if (/^[1-9]$/.test(e.key) && (phase==='answer'||phase==='idle')) {
+    if(mode==='difficult' && phase==='idle')return;
     const value=task.choices[Number(e.key)-1];
     if(value) {e.preventDefault();answer(value);}
   }
