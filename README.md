@@ -7,7 +7,7 @@ A free Stroop game with 60-second rounds and unlimited Zen sessions for phones, 
 Pick a difficulty and try the example. Each difficulty has two ways to play.
 
 - **Start game** begins a 60-second round after a short countdown.
-- **Zen mode** starts immediately and counts answers with no time limit. Use **Finish** during play or from the pause menu to save the session and see results.
+- **Zen mode** starts immediately and continues until you choose **Finish** during play or from the pause menu. Easy and Medium have no deadline. Difficult gives you 15 seconds per question and unlimited sets.
 
 Use the on-screen buttons, a mouse or the number keys. **Pause** or **Escape** hides the board and stops the clock. Leaving the tab pauses active play. **Quit game** discards the unfinished session.
 
@@ -15,11 +15,11 @@ Use the on-screen buttons, a mouse or the number keys. **Pause** or **Escape** h
 | --- | --- | --- |
 | Easy | If the word Black is printed in blue, choose Blue. | 1 Red, 2 Blue, 3 Green, 4 Black, 5 Yellow |
 | Medium | Keep matching the ink as the word moves, the background changes and a cat jumps in front of the letters. Still mode stops the motion. | Same five fixed controls |
-| Difficult | Memorize the four original positions, then solve two questions shown together. | Choose one answer per row. Keys 1–4 select the upper row and 5–8 the lower row. |
+| Difficult | Memorize four original positions and use them after the cards flip. | In 60-second games, answer both rows. In Zen, answer one question with two to four parts. |
 
 ### Reading a Difficult card
 
-Timed games give you 3.5 seconds to memorize the numbers. In Zen, take as long as you like, then tap **Show cards**. A phone may show a two-by-two grid. Read across each row, starting at the top left. Once the cards flip, the new digits are decoys for finding the card.
+You have 3.5 seconds to memorize the numbers. In Zen, tap **Show cards** to flip early. A phone may show a two-by-two grid. Read across each row, starting at the top left. Once the cards flip, the new digits are decoys for finding the card.
 
 If the original order was **1, 4, 2, 3**, original **2** is the third card. Use that position even if the card now shows a large **1**. Open **How to play** and choose **Explore a sample card** to highlight all 13 possible attributes.
 
@@ -32,9 +32,13 @@ If the original order was **1, 4, 2, 3**, original **2** is the third card. Use 
 | Color word, ink or background | The top word, its letters or its strip |
 | Shape word, ink or background | The bottom word, its letters or its strip |
 
-Answer either row first. You can change your selection until you choose an answer in the other row. Both submit together and score independently. Each response time runs from the shared card reveal to the final selection in that row. An incomplete pair earns no points and does not affect accuracy.
+**60 seconds.** Answer either row first. Keys 1–4 select the upper row and 5–8 the lower row. You can change your selection until you answer the other row. Both submit together. Incomplete pairs do not affect your score or accuracy. Play advances after a 1.6-second review. The clock includes memorization and review.
 
-Review both solutions alongside the original order. Timed play advances after 1.6 seconds and includes memorization and review in the game clock. In Zen, choose **Next set** when ready.
+**Difficult Zen.** A question might ask you to find the outer shape (2) and number color (4). Use the original numbers in parentheses. Sets 1–3 ask for two simple details. Sets 4–6 ask for three details from the full list above. From set 7 onward, each question asks for four details.
+
+The 15-second clock starts when the cards flip. Tap a choice for the highlighted part, use the numbered shortcuts or type the answer on a physical keyboard. Tap a slot to edit it before the final answer submits the set. The bar turns red and the ticks sharpen in the last three seconds. **Pause** freezes the clock. You can mute sounds in the header or the pause menu.
+
+Each part scores independently, with response time measured from reveal to final selection. At timeout, selections count and blanks are misses at 15 seconds. Review the solutions and tap **Next set** when ready. Finishing early discards the unfinished set. **Play again** restarts at set 1.
 
 ## Results and privacy
 
@@ -64,7 +68,7 @@ To make an offline, single-file copy, run `python3 tools/standalone.py` and open
 
 - **iPhone and iPad** — Open the HTTPS site in Safari, tap Share and choose Add to Home Screen.
 - **Android web app** — Open the HTTPS site in Chrome and choose Install app or Add to Home screen.
-- **Android APK** — Open [MindGlitch Android runs](https://github.com/afreenpoly/MindGlitch/actions/workflows/android.yml), select a successful run, download the **MindGlitch-Android** artifact and extract `MindGlitch.apk`. The preview targets Android 15, sets Android 8 as the minimum installation version and expects a current Android System WebView. The APK embeds the HTML, CSS, JavaScript, art and fonts. It requests no internet permission.
+- **Android APK** — Download `MindGlitch.apk` from [GitHub Releases](https://github.com/afreenpoly/MindGlitch/releases). The optional `.sha256` file contains its checksum. The preview targets Android 15, sets Android 8 as the minimum installation version and expects a current Android System WebView. The APK embeds the HTML, CSS, JavaScript, art and fonts. It requests no internet permission.
 
 The workflow uses an ephemeral preview key. Different runs produce different signatures, so switching builds may require removing the old preview and losing its local data. Preserve a private release key before distributing upgrades. Do not upload private keys to this repository.
 

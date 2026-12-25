@@ -168,19 +168,91 @@ for(const mode of ['easy','medium']){
     assert.equal(p.run('readSessions().length'),1);
   });
 }
-test('Zen Difficult lets players control the reveal and review, and discards unfinished pairs',()=>{
+test('Zen Difficult flips automatically, scores blanks once and waits for Next set',()=>{
   const p=player();p.run('lobby("difficult");start(true)');
-  p.advance(100000);assert.equal(p.run('phase'),'memory');
-  p.find('#flip').onclick();p.add(63000);
-  p.run('answer(round.prompts[1].answer,1)');p.add(7000);
-  p.run('answer(round.prompts[0].answer,0)');
+  p.advance(3499);assert.equal(p.run('phase'),'memory');
+  p.advance(1);assert.equal(p.run('phase'),'answer');
+  assert.equal(p.find('#set-time').textContent,'15s');
+  p.advance(2000);p.run('answer(round.prompts[0].answer,0)');
+  p.advance(12999);assert.equal(p.run('phase'),'answer');
+  assert.equal(p.find('#set-time').textContent,'1s');
+  p.advance(1);assert.equal(p.run('phase'),'review');
+  assert.match(p.find('#feedback').textContent,/Time’s up · 1 of 2/);
+  assert.equal(p.run('rows[1].timeout'),true);
+  assert.equal(p.run('rows[1].ms'),15000);
   p.advance(120000);assert.equal(p.run('phase'),'review');
   p.find('#nextSet').onclick();
   p.find('#flip').onclick();p.add(2000);p.run('answer(round.prompts[0].answer,0)');
   p.find('#finish').onclick();
   assert.equal(p.run('sessions[0].rows.length'),2);
-  assert.equal(p.run('gameStats(readSessions()[0]).speed'),66500);
-  assert.equal(p.run('gameStats(readSessions()[0]).accuracy'),100);
+  assert.equal(p.run('gameStats(readSessions()[0]).speed'),8500);
+  assert.equal(p.run('gameStats(readSessions()[0]).accuracy'),50);
+  p.find('#charts').onclick();
+  assert.match(p.find('.modal-content').innerHTML,/Time up/);
+});
+test('Difficult Zen increases parts every three sets, accepts typing and resets on replay',()=>{
+  const p=player();p.run('lobby("difficult");start(true)');
+  const key=key=>p.listeners.keydown({key,preventDefault(){}});
+  for(const count of [2,2,2,3,3,3,4,4]){
+    p.find('#flip').onclick();
+    assert.equal(p.run('round.prompts.length'),count);
+    assert.equal(p.find('.slots').innerHTML.match(/data-slot=/g).length,count);
+    assert.match(p.find('.compound').innerHTML,/Find the .* and /);
+    for(let i=0;i<count;i++){
+      assert.equal(p.run('activePart'),i);
+      p.advance(400);
+      if(i===0) {
+        key('1');
+        key('Backspace');
+        assert.equal(p.run('activePart'),0);
+      }
+      const choice=p.run('round.prompts[activePart].answer');
+      if(i%2===0)for(const letter of choice)key(letter);
+      else key(String(p.run('round.prompts[activePart].choices.indexOf(round.prompts[activePart].answer)+1')));
+    }
+    assert.equal(p.run('phase'),'review');
+    p.find('#nextSet').onclick();
+  }
+  assert.equal(p.run('totals.total'),23);
+  assert.equal(p.run('totals.right'),23);
+  p.find('#finish').onclick();p.find('#again').onclick();
+  assert.equal(p.run('setNumber'),1);
+  assert.equal(p.run('round.prompts.length'),2);
+});
+test('Zen rejects late input even between animation frames, including pause or finish',()=>{
+  for(const event of ['answer(round.prompts[0].answer,0)','pause()','finish()']){
+    const p=player();p.run('lobby("difficult");start(true)');
+    p.find('#flip').onclick();p.add(15000);
+    p.run(event);
+    assert.equal(p.run('rows.length'),2);
+    assert.equal(p.run('rows.every(r=>r.timeout && r.ms===15000 && !r.correct)'),true);
+  }
+});
+test('Zen ticks follow active play, stop on mute and review, and skip missed beats',()=>{
+  const p=player();
+  p.run(`let clicks=0;
+    window.AudioContext=class {
+      state='running';currentTime=0;
+      createOscillator(){return {frequency:this.param(),connect(){},start(){clicks++},stop(){}}}
+      createGain(){return {gain:this.param(),connect(){}}}
+      param(){return {setValueAtTime(){},exponentialRampToValueAtTime(){}}}
+    };
+    lobby('difficult');start(true)`);
+  p.advance(1000);assert.equal(p.run('clicks'),0);
+  p.find('#flip').onclick();
+  p.advance(333);assert.equal(p.run('clicks'),1);
+  p.advance(1);assert.equal(p.run('clicks'),2);
+  p.run('pause()');p.add(70000);p.find('#resume').onclick();
+  p.advance(100);assert.equal(p.run('clicks'),2);
+  p.advance(10000);assert.equal(p.run('clicks'),3);
+  assert.equal(p.find('#set-time').textContent,'5s');
+  p.find('#sound').onclick();p.advance(1000);
+  assert.equal(p.run('clicks'),3);
+  p.find('#sound').onclick();p.advance(1000);
+  assert.equal(p.run('clicks'),5);
+  p.advance(3000);assert.equal(p.run('phase'),'review');
+  const end=p.run('clicks');p.advance(10000);
+  assert.equal(p.run('clicks'),end);
 });
 test('Zen totals, charts and history survive 2500 answers in bounded storage',()=>{
   const p=player();p.run("start(true)");

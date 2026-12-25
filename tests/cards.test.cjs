@@ -31,3 +31,20 @@ test('the illustrated sample distinguishes text, ink, shape and background',()=>
   assert.equal(example.topBg,'White');
   for(const key of Object.keys(fields))assert(!draw(example,key).includes('undefined'));
 });
+test('Zen questions use distinct original cards, simple opening fields and full answer banks',()=>{
+  for(const set of [1,3,4,6,7,1000]){
+    for(let i=0;i<100;i++){
+      const {order,cards,prompts}=makeRound(set);
+      const count=set<=3?2:set<=6?3:4;
+      assert.equal(prompts.length,count);
+      assert.equal(new Set(prompts.map(p=>p.key)).size,count);
+      assert.equal(new Set(prompts.map(p=>p.id)).size,count);
+      for(const p of prompts){
+        if(set<=3)assert(['bg','shape','shapeInk','inner','digit','digitInk'].includes(p.key));
+        assert.equal(cards[order.indexOf(p.id)][p.key],p.answer);
+        assert.deepEqual(p.choices,fields[p.key][1]);
+        assert(p.choices.includes(p.answer));
+      }
+    }
+  }
+});

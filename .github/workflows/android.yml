@@ -1,8 +1,17 @@
 name: MindGlitch Android
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'dist/**'
+      - 'android/**'
+      - 'tests/**'
+      - 'tools/**'
+      - '.github/workflows/android.yml'
   push:
     branches: [main]
+    tags: ['v*-preview*']
     paths:
       - 'dist/**'
       - 'android/**'
@@ -52,3 +61,21 @@ jobs:
             build/boot.log
             build/sdk.log
           retention-days: 7
+  preview:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Publish the emulator-tested Android preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name MindGlitch-Android
+          sha256sum MindGlitch.apk > MindGlitch.apk.sha256
+          gh release create "$GITHUB_REF_NAME" MindGlitch.apk MindGlitch.apk.sha256 \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --generate-notes \
+            --title "MindGlitch $GITHUB_REF_NAME for Android" \
+            --notes "Download MindGlitch.apk below to play offline on Android 8 or later. This preview has a temporary signing key. Installing over another preview may fail. Uninstalling a previous build erases its local history."

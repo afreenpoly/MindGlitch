@@ -74,7 +74,7 @@ function insight(g) {
   const s=aggregateGame(g);
   if(g.mode==='difficult'){
     const trouble=s.firstMiss;
-    return trouble?`Your first miss was on <b>${Cards.fields[trouble]?.[0]||'a card'}</b>. Try that label in the card guide.`:'Every answer was correct. Try to solve more pairs in your next round.';
+    return trouble?`Your first miss was on <b>${Cards.fields[trouble]?.[0]||'a card'}</b>. Try that label in the card guide.`:'Every answer was correct. Try to solve more sets in your next round.';
   }
   const speed=kind=>s[kind][1]?Math.round(s[kind][0]/s[kind][1]):null;
   const match=speed('match'),conflict=speed('conflict');
@@ -97,7 +97,7 @@ function details(g,back) {
     ${line('ms','Response speed',g.mode==='difficult'?'From the card reveal to each final selection. Lower is faster.':'Lower is faster. Includes correct answers and misses.')}
     <p class="fine">${size===1?'Each dot is one answer.':`Each dot averages up to ${size} consecutive answers.`} ${prior.length?'Dashed lines average all earlier answers in this mode.':'Play this mode again to compare with your previous average.'}</p>
     <details><summary>Review ${s.total>g.rows.length?'last ':''}${g.rows.length} answers</summary><table><thead><tr><th>Time</th><th>Prompt</th><th>Speed</th><th>Result</th></tr></thead>
-    <tbody>${g.rows.map(r=>`<tr><td>${(r.at/1000).toFixed(1)}s</td><td>${Cards.fields[r.condition]?.[0]||(r.condition==='match'?'Match':'Conflict')}</td><td>${asTime(r.ms)}</td><td class="${r.correct?'hit':'miss'}">${r.correct?'Hit':'Miss'}</td></tr>`).join('')}</tbody></table></details>
+    <tbody>${g.rows.map(r=>`<tr><td>${(r.at/1000).toFixed(1)}s</td><td>${Cards.fields[r.condition]?.[0]||(r.condition==='match'?'Match':'Conflict')}</td><td>${asTime(r.ms)}</td><td class="${r.correct?'hit':'miss'}">${r.correct?'Hit':r.timeout?'Time up':'Miss'}</td></tr>`).join('')}</tbody></table></details>
     <div class="actions">${button('records',back?'Back to history':'View history','history','secondary')}${button('retry','Play again','replay')}</div>`);
   $('#records').onclick=()=>historyView(g.mode,!!g.zen);
   $('#retry').onclick=()=>{closeDialog();lobby(g.mode);start(!!g.zen);};
